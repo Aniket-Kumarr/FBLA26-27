@@ -1,16 +1,21 @@
 /**
- * Shimmer placeholder shown instead of plain "Loading listings..." text while the real
- * listings load from Supabase. Pure CSS gradient animation; respects reduced motion via the
- * site-wide rule that zeroes animation durations (see globals.css), so it just sits still.
+ * Placeholder with the same shape as a listing card, shown while the listings load. The pulse
+ * stops with "Reduce motion" (see globals.css).
  */
 export default function SkeletonCard() {
   return (
-    <div aria-hidden="true" className="animate-pulse rounded-xl border border-gray-700/60 bg-gray-900/60 p-5">
-      <div className="mb-3 h-5 w-2/3 rounded bg-gray-700/60" />
-      <div className="space-y-2">
-        <div className="h-3 w-full rounded bg-gray-700/40" />
-        <div className="h-3 w-5/6 rounded bg-gray-700/40" />
-        <div className="h-3 w-1/2 rounded bg-gray-700/40" />
+    <div aria-hidden="true" className="h-64 animate-pulse rounded-3xl border border-white/10 bg-[#fffdf9] p-5">
+      <div className="flex gap-3">
+        <div className="h-[92px] w-14 rounded bg-gray-800" />
+        <div className="flex-1 pt-2">
+          <div className="h-5 w-3/4 rounded bg-gray-800" />
+          <div className="mt-3 h-3 w-1/3 rounded bg-gray-800" />
+        </div>
+      </div>
+      <div className="mt-5 space-y-2.5">
+        <div className="h-3 rounded bg-gray-800" />
+        <div className="h-3 w-5/6 rounded bg-gray-800" />
+        <div className="h-3 w-1/2 rounded bg-gray-800" />
       </div>
     </div>
   );

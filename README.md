@@ -31,6 +31,8 @@ The statistics behind this framing (Charlotte's population, teen mental health, 
 - **3D map** (`components/objects/CharlotteMap3D.tsx`): MapLibre GL with 3D buildings. Picking a listing flies the camera to it. Browsers that can't use WebGL get a 2D Leaflet map instead (`CharlotteMap.tsx`), so the map works everywhere.
 - **AI assistant** (`app/api/chat/route.ts`, `components/ChatbotButton.tsx`): Gemini answers from a knowledge base built from our listings, plus the current rows in Supabase, and stays on topic. If the assistant is unavailable, people see a plain-language message and can keep using search and the map.
 - **Accounts** (`lib/auth.ts`): NextAuth with Google OAuth and email/password. Passwords are hashed with bcrypt. Account helper routes only act on the signed-in user's own account.
+- **Saved listings and skyline:** each listing has its own small building, drawn in code from its name and category. Saving a listing lights the building's windows and adds it to the member's skyline, where it works as a shortcut (saved in the browser).
+- **Works without the database:** if Supabase can't be reached, the dashboard shows the team's written copy of all 58 listings and says so.
 - **Reviews:** 1–5 star ratings and comments on each listing (currently saved in the browser).
 - **Mini Charlotte** (`components/three/mini-charlotte/`, `components/home/CityExplorer.tsx`): a 3D model city where every building is one of our listings. Colour shows the category and the roof shape shows the type (club, non-profit, service, event or class). Every shape is generated in our own code, with no 3D model files. The same listings appear underneath as a plain list, so keyboards, screen readers and browsers without WebGL miss nothing
 - **3D graphics:** a Three.js staircase hero, a network graph, and a night-to-day Charlotte skyline. All of them respect the Reduce motion setting.
@@ -75,7 +77,7 @@ app/                     Pages (Next.js App Router)
     delete-user/         Delete your own account (signed-in user only)
 components/
   a11y/                  Accessibility menu and provider
-  dashboard/             Listing cards, hero, skeleton and empty states
+  dashboard/             Search, filters, listing cards, saved skyline, review and guide dialogs
   objects/               3D map, GPS, signposts, route steps
   home/                  Home page sections (city explorer)
   three/                 Three.js scenes, including the mini Charlotte
@@ -85,7 +87,12 @@ lib/
   search.ts              Typo-tolerant search
   sources.ts             Cited sources and software credits
   communityData.ts       Curated listing data for the marketing pages
-  useListings.ts         Shared listing loader for every map
+  listings.ts            Turns database rows or written text into listings
+  listingText.ts         The written copy of all 58 listings (also feeds the assistant)
+  useDirectory.ts        Loads the dashboard's listings, with the written copy as backup
+  useSavedListings.ts    Saved listings, kept in the browser
+  useReviews.ts          Reviews, kept in the browser
+  useListings.ts         Listing loader for the home page map
 *.sql                    Supabase setup scripts (see below)
 ```
 

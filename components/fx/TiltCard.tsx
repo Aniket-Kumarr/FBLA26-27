@@ -8,6 +8,8 @@ type Props = {
   className?: string;
   /** max tilt in degrees */
   max?: number;
+  /** how far the content floats above the card, in px. 0 keeps small text perfectly sharp. */
+  raise?: number;
   /** accepted for backwards compatibility with existing call sites; no longer used for a
    *  cursor-following glow — hover now lifts the card and brightens its border instead. */
   glow?: string;
@@ -17,7 +19,7 @@ type Props = {
  * Card that tilts toward the cursor in 3D. Content sits on a raised layer for parallax.
  * Hover state is a plain lift + border/background brighten — no light follows the pointer.
  */
-export default function TiltCard({ children, className = "", max = 8 }: Props) {
+export default function TiltCard({ children, className = "", max = 8, raise = 30 }: Props) {
   const ref = useRef<HTMLDivElement>(null);
   const reduce = useReducedMotion();
 
@@ -51,7 +53,7 @@ export default function TiltCard({ children, className = "", max = 8 }: Props) {
       className={`group relative rounded-3xl ${className}`}
     >
       <div className="relative h-full overflow-hidden rounded-[inherit] border border-white/10 bg-white/[0.03] backdrop-blur-xl transition-colors duration-300 group-hover:border-white/25 group-hover:bg-white/[0.05]">
-        <div className="relative h-full" style={reduce ? undefined : { transform: "translateZ(30px)" }}>
+        <div className="relative h-full" style={reduce || raise === 0 ? undefined : { transform: `translateZ(${raise}px)` }}>
           {children}
         </div>
       </div>

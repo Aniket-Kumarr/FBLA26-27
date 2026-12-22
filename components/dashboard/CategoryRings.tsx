@@ -4,7 +4,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { animate, motion, useInView } from "framer-motion";
 import { DASHBOARD_SECTIONS, SECTION_STYLE, type DashboardSection } from "@/lib/communityData";
 import { sectionIcon } from "./sectionIcon";
-import type { Club } from "@/app/dashboard/page";
+import type { Listing } from "@/lib/listings";
 
 /**
  * A donut chart of the dashboard's real categories: one ring, five arcs sized by how many
@@ -14,49 +14,42 @@ import type { Club } from "@/app/dashboard/page";
  * CSS donut-chart technique) — no charting library. The draw-in and count-up only run once,
  * the first time the ring scrolls into view (`useInView`, `once: true`).
  *
- * Accessibility: each arc is paired with an invisible, full-size `<button>` wedge isn't
- * feasible for a ring, so instead every category also has a normal labelled button in the
- * legend below the ring — that button is the real, keyboard-reachable way to filter by
- * category; the ring itself is `aria-hidden` and purely illustrative. Reduced motion shows
- * the finished ring and final count immediately. High contrast swaps per-category hues for
- * a single bright ring color plus the text labels, which already meet contrast on their own.
+ * Accessibility: the ring is a picture only (`aria-hidden`). The labelled buttons beside it
+ * carry the same numbers and do the filtering, so everything works by keyboard and nothing
+ * depends on colour. Reduced motion shows the finished ring and final count straight away.
  */
 
 const R = 80;
 const CIRC = 2 * Math.PI * R;
-const GAP = 6; // degrees of visual gap between arcs
+const GAP = 5; // space between neighbouring arcs, in the same units as CIRC
 
 type Props = {
-  clubs: Club[];
+  listings: Listing[];
   activeSection: DashboardSection | null;
   onSelectSection: (section: DashboardSection | null) => void;
   reduceMotion: boolean;
-  highContrast: boolean;
 };
 
-export default function CategoryRings({ clubs, activeSection, onSelectSection, reduceMotion, highContrast }: Props) {
+export default function CategoryRings({ listings, activeSection, onSelectSection, reduceMotion }: Props) {
   const ref = useRef<HTMLDivElement>(null);
   const inView = useInView(ref, { once: true, margin: "-60px" });
   const grown = reduceMotion || inView;
-  const [count, setCount] = useState(reduceMotion ? clubs.length : 0);
+  const [count, setCount] = useState(reduceMotion ? listings.length : 0);
 
   const counts = useMemo(() => {
     const map = new Map<DashboardSection, number>();
     DASHBOARD_SECTIONS.forEach((s) => map.set(s, 0));
-    clubs.forEach((c) => {
-      const key = DASHBOARD_SECTIONS.includes(c.category as DashboardSection) ? (c.category as DashboardSection) : "Other";
-      map.set(key, map.get(key)! + 1);
-    });
+    listings.forEach((l) => map.set(l.category, map.get(l.category)! + 1));
     return map;
-  }, [clubs]);
+  }, [listings]);
 
-  const total = clubs.length || 1;
+  const total = listings.length || 1;
 
   useEffect(() => {
     if (!grown) return;
-    const controls = animate(0, clubs.length, { duration: reduceMotion ? 0 : 1.4, ease: "easeOut", onUpdate: (v) => setCount(Math.round(v)) });
+    const controls = animate(0, listings.length, { duration: reduceMotion ? 0 : 1.4, ease: "easeOut", onUpdate: (v) => setCount(Math.round(v)) });
     return () => controls.stop();
-  }, [grown, clubs.length, reduceMotion]);
+  }, [grown, listings.length, reduceMotion]);
 
   let cumulative = 0;
 
@@ -64,15 +57,12 @@ export default function CategoryRings({ clubs, activeSection, onSelectSection, r
     <div ref={ref} className="flex flex-col items-center gap-6 sm:flex-row sm:items-center sm:justify-center sm:gap-12">
       <div className="relative h-56 w-56 shrink-0">
         <svg viewBox="0 0 220 220" aria-hidden="true" className="h-full w-full -rotate-90">
-          <circle cx={110} cy={110} r={R} fill="none" stroke="rgba(255,255,255,0.08)" strokeWidth={18} />
+          <circle cx={110} cy={110} r={R} fill="none" stroke="#ece6dc" strokeWidth={18} />
           {DASHBOARD_SECTIONS.map((section, i) => {
-            const n = counts.get(section)!;
-            const fraction = n / total;
-            const gapLength = (GAP / 360) * CIRC;
-            const arcLength = Math.max(0, fraction * CIRC - gapLength);
-            const offset = (cumulative / CIRC) * CIRC;
-            cumulative += fraction * CIRC;
-            const style = SECTION_STYLE[section];
+            const share = (counts.get(section)! / total) * CIRC;
+            const arc = Math.max(0, share - GAP);
+            const start = (cumulative / CIRC) * 360;
+            cumulative += share;
             const dimmed = activeSection !== null && activeSection !== section;
             return (
               <motion.circle
@@ -81,16 +71,16 @@ export default function CategoryRings({ clubs, activeSection, onSelectSection, r
                 cy={110}
                 r={R}
                 fill="none"
-                stroke={highContrast ? "#ffffff" : style.hex}
+                stroke={SECTION_STYLE[section].hex}
                 strokeWidth={18}
-                strokeLinecap="round"
-                strokeDasharray={`${arcLength} ${CIRC - arcLength}`}
-                style={{ rotate: `${(offset / CIRC) * 360}deg`, transformOrigin: "110px 110px", opacity: dimmed ? 0.25 : 1 }}
-                className="cursor-pointer transition-opacity duration-300"
-                initial={{ pathLength: 0 }}
-                animate={{ pathLength: grown ? 1 : 0 }}
-                transition={{ duration: reduceMotion ? 0 : 1, delay: reduceMotion ? 0 : i * 0.12, ease: "easeOut" }}
-                onClick={() => onSelectSection(activeSection === section ? null : section)}
+                transform={`rotate(${start} 110 110)`}
+                style={{ opacity: dimmed ? 0.25 : 1 }}
+                className="transition-opacity duration-300"
+                // the dash is the slice: it grows from nothing to its share of the ring. (Framer's
+                // pathLength can't be used here, because it writes its own dash over this one.)
+                initial={{ strokeDasharray: `0 ${CIRC}` }}
+                animate={{ strokeDasharray: grown ? `${arc} ${CIRC - arc}` : `0 ${CIRC}` }}
+                transition={{ duration: reduceMotion ? 0 : 0.9, delay: reduceMotion ? 0 : i * 0.12, ease: "easeOut" }}
               />
             );
           })}
@@ -115,7 +105,7 @@ export default function CategoryRings({ clubs, activeSection, onSelectSection, r
               type="button"
               aria-pressed={on}
               onClick={() => onSelectSection(on ? null : section)}
-              className={`flex items-center gap-2.5 rounded-xl border px-3 py-2 text-left text-sm font-semibold transition-colors ${on ? "border-white bg-white text-black" : `${style.chip} hover:border-white/50`}`}
+              className={`flex min-h-[44px] items-center gap-2.5 rounded-xl border px-3 py-2 text-left text-sm font-semibold transition-colors ${on ? "border-white bg-white text-black" : `${style.chip} hover:border-white/50`}`}
             >
               <Icon aria-hidden="true" className="h-4 w-4 shrink-0" />
               <span className="flex-1">{section}</span>
