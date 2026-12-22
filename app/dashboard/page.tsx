@@ -5,6 +5,7 @@ import dynamic from "next/dynamic";
 import { motion } from "framer-motion";
 import DashboardNavbar from "@/components/DashboardNavbar";
 import ChatbotButton from "@/components/ChatbotButton";
+import SiteFooter from "@/components/SiteFooter";
 import {
     HiSearch,
     HiX,
@@ -110,7 +111,7 @@ function getCategory(listing: {
 
 const EASE = [0.22, 1, 0.36, 1] as const;
 
-function SectionHeading({ eyebrow, title, sub }: { eyebrow: string; title: string; sub?: string }) {
+function SectionHeading({ title, sub }: { title: string; sub?: string }) {
     return (
         <motion.div
             className="mx-auto mb-10 max-w-3xl text-center"
@@ -119,10 +120,7 @@ function SectionHeading({ eyebrow, title, sub }: { eyebrow: string; title: strin
             viewport={{ once: true, margin: "-60px" }}
             transition={{ duration: 0.6, ease: EASE }}
         >
-            <span className="inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/[0.04] px-4 py-1.5 text-xs font-semibold uppercase tracking-[0.2em] text-gray-300">
-                {eyebrow}
-            </span>
-            <h2 className="relative mt-4 inline-block text-3xl font-extrabold tracking-tight text-white md:text-5xl" style={{ fontFamily: "Nunito, sans-serif" }}>
+            <h2 className="relative inline-block text-3xl font-extrabold tracking-tight text-white md:text-5xl" style={{ fontFamily: "Nunito, sans-serif" }}>
                 {title}
                 <motion.span
                     aria-hidden
@@ -174,7 +172,7 @@ export default function DashboardPage() {
         setShowReviewPopup(true);
     };
 
-    //  use effect to relaod and mount the page when saving to object.localstroage prop
+    // load the reviews saved in this browser (localStorage) once the page mounts
     useEffect(() => {
         const storedReviews = localStorage.getItem("clubReviews");
         if (storedReviews) {
@@ -190,66 +188,45 @@ export default function DashboardPage() {
                     .select("*");
 
                 if (error) {
-                    console.error("Error fetching clubs:", error);
-                    console.error("Error details:", JSON.stringify(error, null, 2));
-                    setLoading(false);
+                    // the "Listings are unavailable" message below tells visitors what happened
+                    console.warn("Listings could not be loaded:", error.message);
                     return;
                 }
 
-                console.log("Raw data from Supabase:", data);
-                console.log("Number of records:", data?.length || 0);
-
                 if (data && data.length > 0) {
-                    console.log("First record sample:", data[0]);
-
+                    // rows come straight from the database, so their shape is not known ahead of time
                     const mappedClubs: Club[] = data
-                        .map((listing: any) => {
-                            const club = {
-                                id: listing.id?.toString() || "",
-                                name: listing.title || listing.name || listing.club_name || "",
-                                description:
-                                    listing.description || listing.desc || listing.about || "",
-                                members:
-                                    listing.members ||
-                                    listing.member_count ||
-                                    listing.memberCount ||
-                                    0,
-                                location:
-                                    listing.location || listing.address || listing.venue || "",
-                                meetingTime:
-                                    listing.meeting_time ||
-                                    listing.meetingTime ||
-                                    listing.meeting ||
-                                    listing.schedule ||
-                                    "",
-                                lat: parseFloat(listing.latitude || listing.lat || "35.2271"),
-                                lng: parseFloat(
-                                    listing.longitude || listing.lng || listing.lon || "-80.8431",
-                                ),
-                                category: getCategory(listing),
-                            };
-                            console.log("Mapped club:", club);
-                            return club;
-                        })
-                        .filter((club: Club) => {
-                            const isValid = club.name && !isNaN(club.lat) && !isNaN(club.lng);
-                            if (!isValid) {
-                                console.log(
-                                    "Filtered out club (missing required fields):",
-                                    club,
-                                );
-                            }
-                            return isValid;
-                        });
+                        .map((listing: any) => ({
+                            id: listing.id?.toString() || "",
+                            name: listing.title || listing.name || listing.club_name || "",
+                            description:
+                                listing.description || listing.desc || listing.about || "",
+                            members:
+                                listing.members ||
+                                listing.member_count ||
+                                listing.memberCount ||
+                                0,
+                            location:
+                                listing.location || listing.address || listing.venue || "",
+                            meetingTime:
+                                listing.meeting_time ||
+                                listing.meetingTime ||
+                                listing.meeting ||
+                                listing.schedule ||
+                                "",
+                            lat: parseFloat(listing.latitude || listing.lat || "35.2271"),
+                            lng: parseFloat(
+                                listing.longitude || listing.lng || listing.lon || "-80.8431",
+                            ),
+                            category: getCategory(listing),
+                        }))
+                        // skip rows without a name or a usable map position
+                        .filter((club: Club) => club.name && !isNaN(club.lat) && !isNaN(club.lng));
 
-                    console.log("Final mapped clubs:", mappedClubs);
-                    console.log("Number of valid clubs:", mappedClubs.length);
                     setClubs(mappedClubs);
-                } else {
-                    console.log("No data returned from Supabase");
                 }
             } catch (error) {
-                console.error("Error fetching clubs:", error);
+                console.warn("Listings could not be loaded:", error);
             } finally {
                 setLoading(false);
             }
@@ -399,7 +376,7 @@ export default function DashboardPage() {
                                     setSelectedClubId(null);
                                     setActiveSuggestion(-1);
                                 }}
-                                className="w-full bg-black/50 border-2 border-gray-700 rounded-xl pl-12 pr-14 py-4 text-white placeholder-gray-400 focus:border-indigo-300 transition-colors duration-150 font-sans [&::-webkit-search-cancel-button]:hidden focus:shadow-[0_0_30px_-8px_rgba(165,180,252,0.7)]"
+                                className="w-full bg-black/50 border-2 border-gray-700 rounded-xl pl-12 pr-14 py-4 text-white placeholder-gray-400 focus:border-teal-300 transition-colors duration-150 font-sans [&::-webkit-search-cancel-button]:hidden "
                             />
                             {searchQuery && (
                                 <button
@@ -604,7 +581,7 @@ export default function DashboardPage() {
                     {/* ============ explore the real listings by category ============ */}
                     {/* hidden while searching so the results sit right under the map */}
                     <div ref={exploreRef} className={`mb-16 scroll-mt-28 pt-10 ${searchQuery.trim() ? "hidden" : ""}`}>
-                        <SectionHeading eyebrow="Explore" title="Every listing, by category" sub="A live breakdown of the same real listings loaded above." />
+                        <SectionHeading title="Every listing, by category" sub="A live breakdown of the same real listings loaded above." />
 
                         <div className="rounded-3xl border border-white/10 bg-white/[0.02] p-6 md:p-10">
                             <h3 className="mb-6 text-center text-xl font-bold text-white font-sans">Categories at a Glance</h3>
@@ -815,6 +792,8 @@ export default function DashboardPage() {
                     )}
                 </motion.div>
             </main>
+
+            <SiteFooter signedIn />
 
             {/* Review Popup */}
 

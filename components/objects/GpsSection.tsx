@@ -32,13 +32,9 @@ export default function GpsSection() {
 
   return (
     <section ref={ref} id="map" aria-labelledby="map-heading" className="theme-night relative z-10 bg-black scroll-mt-24 overflow-hidden px-4 py-28 md:px-12">
-      <div aria-hidden className="pointer-events-none absolute left-1/2 top-1/2 h-[30rem] w-[60rem] -translate-x-1/2 -translate-y-1/2 rounded-full bg-teal-400/[0.07] blur-[140px]" />
       <div className="relative mx-auto grid max-w-7xl items-center gap-12 lg:grid-cols-2">
         <div>
-          <span className="inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/[0.04] px-4 py-1.5 text-xs font-semibold uppercase tracking-[0.2em] text-gray-300">
-            Find your way
-          </span>
-          <h2 id="map-heading" className="mt-6 text-4xl font-extrabold tracking-tight text-white md:text-6xl" style={{ fontFamily: "Nunito, sans-serif" }}>
+          <h2 id="map-heading" className="text-4xl font-extrabold tracking-tight text-white md:text-6xl" style={{ fontFamily: "Nunito, sans-serif" }}>
             A GPS for Charlotte&apos;s <span className="text-shimmer">community</span>
           </h2>
           <p className="mt-6 max-w-xl text-lg leading-relaxed text-gray-300 md:text-xl">

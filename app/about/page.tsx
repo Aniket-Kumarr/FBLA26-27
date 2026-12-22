@@ -65,10 +65,9 @@ const A11Y_POINTS = [
   "Animations respect your device’s “reduce motion” setting, and the scrolling ticker can be paused.",
 ];
 
-function SectionTitle({ id, eyebrow, children }: { id: string; eyebrow: string; children: React.ReactNode }) {
+function SectionTitle({ id, children }: { id: string; children: React.ReactNode }) {
   return (
     <div className="mb-8">
-      <p className="mb-3 text-sm font-bold uppercase tracking-[0.25em] text-gray-300">{eyebrow}</p>
       <h2 id={id} className="text-3xl font-extrabold tracking-tight text-white md:text-5xl" style={{ fontFamily: "Nunito, sans-serif" }}>
         {children}
       </h2>
@@ -88,9 +87,6 @@ export default function AboutPage() {
           <motion.div initial={{ opacity: 0, y: 30, scale: 0.98 }} animate={{ opacity: 1, y: 0, scale: 1 }} transition={{ duration: 0.8, ease: EASE }}>
             <TiltCard max={3}>
               <div className="p-8 md:p-14">
-                <span className="mb-6 inline-block rounded-full border border-white/10 bg-white/[0.04] px-4 py-1.5 text-xs font-semibold uppercase tracking-[0.2em] text-gray-300">
-                  Our mission
-                </span>
                 <h1 className="mb-6 text-5xl font-extrabold tracking-tight text-white md:text-7xl" style={{ fontFamily: "Nunito, sans-serif" }}>
                   About <span className="text-shimmer">CLT CommunityHub</span>
                 </h1>
@@ -113,7 +109,7 @@ export default function AboutPage() {
 
           {/* Problem */}
           <section aria-labelledby="problem" className="mt-24">
-            <SectionTitle id="problem" eyebrow="The need">
+            <SectionTitle id="problem">
               Why Charlotte needs a resource hub
             </SectionTitle>
             <div className="space-y-5 text-lg leading-relaxed text-gray-300">
@@ -133,7 +129,7 @@ export default function AboutPage() {
 
           {/* Audience */}
           <section aria-labelledby="audience" className="mt-24">
-            <SectionTitle id="audience" eyebrow="Who it’s for">
+            <SectionTitle id="audience">
               Built for three groups
             </SectionTitle>
             <ul className="grid grid-cols-1 gap-6 md:grid-cols-3">
@@ -149,7 +145,7 @@ export default function AboutPage() {
 
           {/* What you can find */}
           <section aria-labelledby="find" className="mt-24">
-            <SectionTitle id="find" eyebrow="What we manage">
+            <SectionTitle id="find">
               Four kinds of resources
             </SectionTitle>
             <ul className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
@@ -181,7 +177,7 @@ export default function AboutPage() {
 
           {/* Features */}
           <section aria-labelledby="features" className="mt-24">
-            <SectionTitle id="features" eyebrow="How it works">
+            <SectionTitle id="features">
               Tools for managing resources
             </SectionTitle>
             <ul className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
@@ -202,7 +198,7 @@ export default function AboutPage() {
 
           {/* Accessibility statement */}
           <section id="accessibility" aria-labelledby="a11y" className="mt-24 scroll-mt-32">
-            <SectionTitle id="a11y" eyebrow="Inclusive design">
+            <SectionTitle id="a11y">
               Accessibility statement
             </SectionTitle>
             <p className="mb-6 text-lg leading-relaxed text-gray-300">

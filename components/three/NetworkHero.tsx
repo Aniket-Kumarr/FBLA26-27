@@ -50,7 +50,7 @@ function makeGlowTexture() {
   const g = c.getContext("2d")!;
   const grd = g.createRadialGradient(64, 64, 0, 64, 64, 64);
   grd.addColorStop(0, "rgba(255,255,255,0.9)");
-  grd.addColorStop(0.25, "rgba(165,180,252,0.35)");
+  grd.addColorStop(0.25, "rgba(255,255,255,0.25)");
   grd.addColorStop(0.6, "rgba(94,234,212,0.08)");
   grd.addColorStop(1, "rgba(0,0,0,0)");
   g.fillStyle = grd;

@@ -6,6 +6,7 @@ import Image from 'next/image';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { signIn } from 'next-auth/react';
 import { motion } from 'framer-motion';
+import SiteFooter from '@/components/SiteFooter';
 import { HiMail, HiLockClosed, HiEye, HiEyeOff, HiUser, HiHome, HiX } from 'react-icons/hi';
 
 function SignUpContent() {
@@ -370,6 +371,8 @@ function SignUpContent() {
                     </div>
                 </motion.div>
             </main>
+
+            <SiteFooter />
 
             {showErrorPopup && (
                 <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/90 backdrop-blur-md" onClick={() => setShowErrorPopup(false)}>

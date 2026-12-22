@@ -96,7 +96,7 @@ export default function RouteSteps({ steps }: { steps: Step[] }) {
                 <div className={`flex flex-col items-center transition-all duration-500 ${on ? "scale-110 opacity-100" : "scale-90 opacity-50"}`}>
                   <span
                     className={`whitespace-nowrap rounded-full border px-3 py-1 text-sm font-extrabold transition-colors duration-500 ${
-                      on ? "border-white bg-white text-black shadow-[0_0_30px_-4px_rgba(165,180,252,0.9)]" : "border-white/25 bg-black text-gray-300"
+                      on ? "border-white bg-white text-black shadow-[0_6px_16px_-6px_rgba(0,0,0,0.45)]" : "border-white/25 bg-black text-gray-300"
                     }`}
                   >
                     {i + 1}. {steps[i]?.title}
@@ -111,7 +111,7 @@ export default function RouteSteps({ steps }: { steps: Step[] }) {
           {/* the traveller */}
           <motion.div className="absolute" style={{ left: markerX, top: markerY, transformStyle: "preserve-3d" }}>
             <div style={upright}>
-              <span className="block h-5 w-5 rounded-full border-2 border-white bg-teal-300 shadow-[0_0_24px_6px_rgba(94,234,212,0.7)]" />
+              <span className="block h-5 w-5 rounded-full border-2 border-white bg-teal-300" />
             </div>
           </motion.div>
         </div>

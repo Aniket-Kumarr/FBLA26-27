@@ -27,7 +27,6 @@ function ResourceRow({
   return (
     <div className="flex items-center gap-5 p-5">
       <div className="relative inline-flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl border border-white/15 bg-gradient-to-br from-white/15 to-white/[0.02]">
-        <span aria-hidden className="absolute inset-0 rounded-2xl bg-indigo-400/30 opacity-0 blur-xl transition-opacity duration-500 group-hover:opacity-100" />
         <Icon aria-hidden="true" className="relative h-7 w-7 text-white" />
       </div>
       <div className="flex-1 text-left">
@@ -140,7 +139,7 @@ export default function ResourcesPage() {
               exit={{ opacity: 0, scale: 0.95, y: 10 }}
               transition={{ duration: 0.3, ease: EASE }}
               onClick={(e) => e.stopPropagation()}
-              className="relative mx-4 w-full max-w-md overflow-hidden rounded-3xl border border-white/15 bg-black/80 p-8 shadow-[0_20px_80px_-20px_rgba(165,180,252,0.5)] backdrop-blur-xl"
+              className="relative mx-4 w-full max-w-md overflow-hidden rounded-3xl border border-white/15 bg-black/80 p-8 shadow-[0_20px_60px_-20px_rgba(0,0,0,0.7)] backdrop-blur-xl"
             >
               <span aria-hidden className="absolute inset-x-10 top-0 h-px bg-gradient-to-r from-transparent via-white/50 to-transparent" />
               <div className="mb-6 flex items-center justify-between">
