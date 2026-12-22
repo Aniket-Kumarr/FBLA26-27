@@ -6,7 +6,9 @@
    :root is the warm, light page. .theme-night is the dark "city at night" used for the hero,
    the GPS map, the closing call to action and the footer. Text shades were picked to pass
    WCAG AA (4.5:1) on their own background. */
-:root {
+/* .theme-day switches back to the light colours inside a night section (the hero's search box) */
+:root,
+.theme-day {
   --c-black: 251 247 241; /* page: warm cream #FBF7F1 */
   --c-white: 30 33 64; /* ink: deep navy #1E2140 */
   --c-gray-50: 30 33 64;
@@ -74,6 +76,11 @@
   --shimmer: #5eead4;
   color-scheme: dark;
   color: rgb(var(--c-white));
+}
+
+/* the ring sits outside the light box, on the dark hero, so it needs the bright teal */
+.theme-night .theme-day > input {
+  --focus: #5eead4;
 }
 
 @layer base {
@@ -302,6 +309,16 @@
   }
 }
 
+/* the hero copy settles into place, one line after another */
+@keyframes hero-rise {
+  from {
+    opacity: 0;
+    transform: translateY(28px);
+  }
+}
+.hero-rise {
+  animation: hero-rise 0.9s cubic-bezier(0.22, 1, 0.36, 1) backwards;
+}
 @keyframes text-shimmer {
   from {
     background-position: 0% 50%;

@@ -28,6 +28,7 @@ The statistics behind this framing (Charlotte's population, teen mental health, 
 ## Features
 
 - **Forgiving search** (`lib/search.ts`): ignores case, accents and punctuation, matches words in any order, and allows small typos using an edit-distance algorithm we wrote ("tutring" finds "tutoring"). Results are ranked, with name matches first.
+- **Search from the first screen** (`components/home/HeroSearch.tsx`): picking a result in the hero takes the visitor to that listing's building in the mini Charlotte. Anything else is passed on to the full directory. The hero and the dashboard share one accessible search box (`components/SearchBox.tsx`).
 - **3D map** (`components/objects/CharlotteMap3D.tsx`): MapLibre GL with 3D buildings. Picking a listing flies the camera to it. Browsers that can't use WebGL get a 2D Leaflet map instead (`CharlotteMap.tsx`), so the map works everywhere.
 - **AI assistant** (`app/api/chat/route.ts`, `components/ChatbotButton.tsx`): Gemini answers from a knowledge base built from our listings, plus the current rows in Supabase, and stays on topic. If the assistant is unavailable, people see a plain-language message and can keep using search and the map.
 - **Accounts** (`lib/auth.ts`): NextAuth with Google OAuth and email/password. Passwords are hashed with bcrypt. Account helper routes only act on the signed-in user's own account.
@@ -77,9 +78,9 @@ app/                     Pages (Next.js App Router)
     delete-user/         Delete your own account (signed-in user only)
 components/
   a11y/                  Accessibility menu and provider
-  dashboard/             Search, filters, listing cards, saved skyline, review and guide dialogs
+  dashboard/             Filters, listing cards, saved skyline, review and guide dialogs
   objects/               3D map, GPS, signposts, route steps
-  home/                  Home page sections (city explorer)
+  home/                  Home page sections (hero search, city explorer)
   three/                 Three.js scenes, including the mini Charlotte
   fx/                    Motion and visual effects
 lib/

@@ -395,7 +395,8 @@ export default function MiniCharlotte({ category, selected, onPickOrg, onPickCat
     let visible = false;
     const loop = (now: number) => {
       raf = requestAnimationFrame(loop);
-      const dt = Math.min((now - last) / 1000, 0.04);
+      // after a long pause (the tab was in the background) carry on rather than jump ahead
+      const dt = Math.min((now - last) / 1000, 0.5);
       last = now;
       clockTime += dt;
       if (!dragging) {
@@ -407,7 +408,10 @@ export default function MiniCharlotte({ category, selected, onPickOrg, onPickCat
       const along = THREE.MathUtils.smootherstep(lap < 1 ? lap : 2 - lap, 0.08, 0.92);
       train.position.x = -5.2 + along * 10.4;
       crown.rotation.y = clockTime * 0.35;
-      step(dt, false);
+      // the springs need small steps to stay stable, so a slow device takes several per picture:
+      // it shows fewer frames, but the city still builds itself in the same time
+      const steps = Math.ceil(dt / 0.04);
+      for (let i = 0; i < steps; i++) step(dt / steps, false);
       draw();
     };
     const start = () => {

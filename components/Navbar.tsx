@@ -55,8 +55,8 @@ export default function Navbar({ solid = false }: { solid?: boolean }) {
           solid ? "bg-black" : "backdrop-blur-xl"
         } ${
           scrolled
-            ? `h-16 border-white/15 ${solid ? "shadow-[0_8px_24px_-10px_rgba(30,33,64,0.18)]" : "bg-black/90 shadow-[0_8px_30px_-12px_rgba(30,33,64,0.18)]"}`
-            : `h-20 border-white/10 ${solid ? "" : "bg-black/85"}`
+            ? `h-16 border-white/15 ${solid ? "shadow-[0_8px_24px_-10px_rgba(30,33,64,0.18)]" : "bg-black/95 shadow-[0_8px_30px_-12px_rgba(30,33,64,0.18)]"}`
+            : `h-20 border-white/10 ${solid ? "" : "bg-black/95"}`
         }`}
       >
         {/* hairline highlight along the top edge */}
@@ -76,7 +76,7 @@ export default function Navbar({ solid = false }: { solid?: boolean }) {
           </div>
           <div className="flex flex-col">
             <span className="text-2xl font-bold leading-none tracking-tight text-white">CLT</span>
-            <span className="mt-1 text-[10px] font-medium uppercase tracking-[0.25em] text-gray-400">
+            <span className="mt-1 whitespace-nowrap text-[10px] font-medium uppercase tracking-[0.25em] text-gray-400">
               Community Hub
             </span>
           </div>
@@ -93,7 +93,7 @@ export default function Navbar({ solid = false }: { solid?: boolean }) {
                 href={link.href}
                 onMouseEnter={() => setHovered(link.href)}
                 aria-current={active ? "page" : undefined}
-                className={`relative flex items-center gap-2 rounded-xl px-4 py-2 font-sans text-[15px] font-semibold transition-colors ${
+                className={`relative flex items-center gap-2 whitespace-nowrap rounded-xl px-3 py-2 font-sans text-[15px] font-semibold transition-colors xl:px-4 ${
                   active ? "text-white" : "text-gray-400 hover:text-white"
                 }`}
               >
@@ -104,7 +104,7 @@ export default function Navbar({ solid = false }: { solid?: boolean }) {
                     transition={{ type: "spring", stiffness: 400, damping: 32 }}
                   />
                 )}
-                <Icon aria-hidden="true" className="relative h-[18px] w-[18px]" />
+                <Icon aria-hidden="true" className="relative hidden h-[18px] w-[18px] xl:block" />
                 <span className="relative">{link.label}</span>
               </Link>
             );
@@ -115,11 +115,11 @@ export default function Navbar({ solid = false }: { solid?: boolean }) {
         <div className="hidden items-center gap-3 lg:flex">
           <Link
             href="/signin"
-            className="rounded-xl border border-white/15 px-4 py-2 font-sans text-[15px] font-semibold text-gray-300 transition-colors hover:border-white/30 hover:bg-white/5 hover:text-white"
+            className="whitespace-nowrap rounded-xl border border-white/15 px-4 py-2 font-sans text-[15px] font-semibold text-gray-300 transition-colors hover:border-white/30 hover:bg-white/5 hover:text-white"
           >
             Sign In
           </Link>
-          <Link href="/get-started" className="btn-primary group !rounded-xl px-5 py-2 text-[15px]">
+          <Link href="/get-started" className="btn-primary group whitespace-nowrap !rounded-xl px-5 py-2 text-[15px]">
             <span className="relative z-10">Get Started</span>
             <HiArrowRight className="relative z-10 h-4 w-4 transition-transform group-hover:translate-x-0.5" />
             <span aria-hidden className="btn-sheen" />

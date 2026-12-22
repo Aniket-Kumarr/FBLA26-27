@@ -77,6 +77,9 @@ export const CATEGORY_STYLE: Record<Category, { hex: string; building: string }>
 
 export type Org = { name: string; category: Category; kind: Kind | "class"; blurb: string };
 
+/** What to call a listing on screen: "Club", "Non-profit", "Class"... */
+export const kindLabel = (org: Org) => (org.kind === "class" ? "Class" : KINDS[org.kind].label);
+
 export const ORGS: Org[] = [
   // STEM
   { name: "Every Student Succeeds at Math (ESSAM)", category: "STEM", kind: "nonprofit", blurb: "Free math support for elementary students, especially in Title I schools." },

@@ -10,7 +10,7 @@ import ClubCard from "@/components/dashboard/ClubCard";
 import DashboardGuide from "@/components/dashboard/DashboardGuide";
 import EmptyState from "@/components/dashboard/EmptyState";
 import ListingFilters, { type Filter } from "@/components/dashboard/ListingFilters";
-import ListingSearch from "@/components/dashboard/ListingSearch";
+import SearchBox from "@/components/SearchBox";
 import ReviewDialog from "@/components/dashboard/ReviewDialog";
 import RouteDivider from "@/components/dashboard/RouteDivider";
 import SavedSkyline from "@/components/dashboard/SavedSkyline";
@@ -109,6 +109,12 @@ export default function DashboardPage() {
     const skyline = [...saved].reverse().flatMap((key) => listings.find((l) => listingKey(l.name) === key) ?? []);
     const pins = useMemo(() => listings.filter(hasPosition), [listings]);
 
+    // the home page hands over what the visitor typed as /dashboard?q=...
+    useEffect(() => {
+        const handedOver = new URLSearchParams(window.location.search).get("q");
+        if (handedOver) setQuery(handedOver);
+    }, []);
+
     useEffect(() => {
         if (focusCard.current === null) return;
         gridRef.current?.querySelector<HTMLElement>(`[data-card="${focusCard.current}"]`)?.focus();
@@ -197,10 +203,15 @@ export default function DashboardPage() {
                                     <HiInformationCircle aria-hidden="true" className="h-7 w-7" />
                                 </button>
                             </div>
-                            <ListingSearch
+                            <SearchBox
+                                id="listing-search"
+                                label="What are you looking for?"
+                                placeholder="Try tutoring or volunteering"
+                                hint="Search by name, topic or neighborhood. Small typos are fine."
                                 query={query}
                                 onQueryChange={search}
                                 suggestions={query.trim() && !pickedId ? matches.slice(0, 5) : []}
+                                detailOf={(l) => [known(l.location), known(l.meetingTime)].filter(Boolean).join(" · ") || l.category}
                                 onPick={open}
                                 reduceMotion={prefs.reduceMotion}
                             />

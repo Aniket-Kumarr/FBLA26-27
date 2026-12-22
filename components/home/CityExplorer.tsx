@@ -5,7 +5,7 @@ import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { HiArrowRight, HiLockClosed } from "react-icons/hi";
 import { useA11y } from "@/components/a11y/A11yProvider";
-import { CATEGORIES, CATEGORY_STYLE, KINDS, ORGS, type Category, type Org } from "@/lib/communityData";
+import { CATEGORIES, CATEGORY_STYLE, ORGS, kindLabel, type Category, type Org } from "@/lib/communityData";
 
 /**
  * Home page: "Browse what's already here".
@@ -13,21 +13,24 @@ import { CATEGORIES, CATEGORY_STYLE, KINDS, ORGS, type Category, type Org } from
  * One choice, shown twice: the 3D mini Charlotte for looking around, and a plain list of the same
  * organizations for reading, keyboards and screen readers. Picking something in one updates the
  * other, because both read the same `category` and `selected` state.
+ *
+ * `request` is a listing picked in the hero's search box. It is wrapped in an object so that
+ * picking the same listing twice still counts as a new request.
  */
 
 // WebGL only runs in the browser; keep three.js out of the server bundle
 const MiniCharlotte = dynamic(() => import("@/components/three/mini-charlotte/MiniCharlotte"), { ssr: false });
 
-const kindLabel = (org: Org) => (org.kind === "class" ? "Class" : KINDS[org.kind].label);
 const slug = (c: string) => c.toLowerCase().replace(/[^a-z]+/g, "-");
 const orgsIn = (c: Category) => ORGS.filter((o) => o.category === c);
 
-export default function CityExplorer() {
+export default function CityExplorer({ request }: { request: { org: Org } | null }) {
   const { prefs } = useA11y();
   const [category, setCategory] = useState<Category>("STEM");
   const [selected, setSelected] = useState<Org | null>(null);
   const [near, setNear] = useState(false);
   const cityRef = useRef<HTMLDivElement>(null);
+  const cardRef = useRef<HTMLDivElement>(null);
   const tabRefs = useRef<(HTMLButtonElement | null)[]>([]);
   const list = orgsIn(category);
 
@@ -55,6 +58,17 @@ export default function CityExplorer() {
     setCategory(org.category);
     setSelected(org);
   }, []);
+
+  // picked in the hero: build the city, light up the building and take the visitor to it
+  useEffect(() => {
+    if (!request) return;
+    setNear(true);
+    pickOrg(request.org);
+    cityRef.current?.scrollIntoView({ block: "start", behavior: prefs.reduceMotion ? "auto" : "smooth" });
+    cardRef.current?.focus({ preventScroll: true });
+    // only a new request should move the page, not a changed setting
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [request]);
 
   /** From the list: also bring the city into view if it has scrolled away. */
   const pickFromList = (org: Org) => {
@@ -128,6 +142,8 @@ export default function CityExplorer() {
         </div>
 
         <div
+          ref={cardRef}
+          tabIndex={-1}
           role="status"
           className="mx-auto max-w-md rounded-2xl bg-[#fffdf9] p-5 text-center shadow-[0_18px_40px_-22px_rgba(30,33,64,0.55)] lg:absolute lg:bottom-8 lg:left-0 lg:w-80 lg:text-left"
         >

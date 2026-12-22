@@ -43,12 +43,13 @@ import Magnetic from "@/components/fx/Magnetic";
 import DropletField from "@/components/fx/DropletField";
 import SiteFooter from "@/components/SiteFooter";
 import CityExplorer from "@/components/home/CityExplorer";
+import HeroSearch from "@/components/home/HeroSearch";
 import Cite from "@/components/Cite";
 import GpsSection from "@/components/objects/GpsSection";
 import Signpost from "@/components/objects/Signpost";
 import RouteSteps from "@/components/objects/RouteSteps";
 import { useA11y } from "@/components/a11y/A11yProvider";
-import { KINDS, KIND_ORDER, LISTING_COUNT, type Kind } from "@/lib/communityData";
+import { KINDS, KIND_ORDER, LISTING_COUNT, type Kind, type Org } from "@/lib/communityData";
 
 // WebGL only runs in the browser; keep three.js out of the server bundle
 const StairsHero = dynamic(() => import("@/components/three/StairsHero"), { ssr: false });
@@ -117,11 +118,12 @@ function SectionDivider() {
   );
 }
 
-function SectionHeading({ title, sub }: { title: React.ReactNode; sub?: string }) {
+/** `compact` keeps the heading short when the thing below it should share the first screen. */
+function SectionHeading({ title, sub, compact = false }: { title: React.ReactNode; sub?: string; compact?: boolean }) {
   return (
-    <div className="mx-auto mb-16 max-w-4xl text-center">
+    <div className={`mx-auto max-w-4xl text-center ${compact ? "mb-6" : "mb-16"}`}>
       <motion.h2
-        className="text-4xl font-extrabold tracking-tight text-white md:text-6xl lg:text-7xl"
+        className={`text-4xl font-extrabold tracking-tight text-white ${compact ? "md:text-5xl lg:text-6xl" : "md:text-6xl lg:text-7xl"}`}
         style={{ fontFamily: "Nunito, sans-serif" }}
         initial={{ opacity: 0, y: 24, filter: "blur(6px)" }}
         whileInView={{ opacity: 1, y: 0, filter: "blur(0px)" }}
@@ -132,7 +134,7 @@ function SectionHeading({ title, sub }: { title: React.ReactNode; sub?: string }
       </motion.h2>
       {sub && (
         <motion.p
-          className="mx-auto mt-6 max-w-2xl text-lg leading-relaxed text-gray-400 md:text-xl"
+          className={`mx-auto text-lg leading-relaxed text-gray-400 ${compact ? "mt-3 max-w-3xl [text-wrap:balance]" : "mt-6 max-w-2xl md:text-xl"}`}
           initial={{ opacity: 0, y: 16 }}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true }}
@@ -197,6 +199,7 @@ export default function Home() {
   const heroTextOpacity = useTransform(heroProgress, [0, 0.7], [1, 0]);
   const { prefs } = useA11y();
   const [tickerPaused, setTickerPaused] = useState(false);
+  const [cityRequest, setCityRequest] = useState<{ org: Org } | null>(null); // picked in the hero's search box
 
   return (
     <div className="bg-site relative min-h-screen overflow-x-clip">
@@ -207,17 +210,13 @@ export default function Home() {
 
       <main id="main" tabIndex={-1} className="outline-none">
       {/* ================= HERO: endless staircase ================= */}
-      <section ref={heroRef} className="theme-night relative flex flex-col overflow-hidden bg-black pb-10 pt-32 lg:min-h-[100svh] lg:flex-row lg:items-center lg:pb-24">
-        {/* fallback glow (visible before / without WebGL) */}
-        <div aria-hidden className="pointer-events-none absolute inset-0">
-        </div>
-
+      <section ref={heroRef} className="theme-night relative flex flex-col overflow-hidden bg-black pt-32 lg:min-h-[100svh] lg:flex-row lg:items-center lg:pb-20 lg:pt-28">
         {/* 3D: fills the hero on desktop, sits under the copy on mobile */}
         <motion.div
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
-          transition={{ duration: 1.6, delay: 0.15 }}
-          className="relative order-2 mt-6 h-[440px] w-full sm:h-[540px] lg:absolute lg:inset-0 lg:mt-0 lg:h-auto"
+          transition={{ duration: 1.2, delay: 0.1 }}
+          className="relative order-2 -mt-6 h-[400px] w-full sm:h-[520px] lg:absolute lg:inset-0 lg:mt-0 lg:h-auto"
         >
           {/* remount when "Reduce motion" changes so the scene switches to a still frame */}
           <StairsHero key={prefs.reduceMotion ? "still" : "live"} className="h-full w-full" />
@@ -231,100 +230,63 @@ export default function Home() {
         <div aria-hidden className="pointer-events-none absolute inset-x-0 bottom-0 h-40 bg-gradient-to-b from-transparent to-black" />
         <div aria-hidden className="grain pointer-events-none absolute inset-0" />
 
-        <motion.div
-          style={{ y: heroTextY, opacity: heroTextOpacity }}
-          className="relative z-10 order-1 w-full px-4 md:px-12 lg:max-w-[52%]"
-        >
-
+        {/* the copy rises in with plain CSS, so it shows up even before the page's scripts load */}
+        <motion.div style={{ y: heroTextY, opacity: heroTextOpacity }} className="relative z-10 order-1 w-full px-4 md:px-12 lg:max-w-[52%]">
           <h1
-            className="mb-8 text-5xl font-extrabold leading-[1.0] tracking-tight text-white [perspective:800px] min-[400px]:text-6xl sm:text-7xl xl:text-[6.5rem]"
+            className="hero-rise text-[clamp(2.25rem,11.6vw,4rem)] font-extrabold leading-[1.05] tracking-tight text-white lg:text-[clamp(3.5rem,min(5.6vw,10svh),5.5rem)]"
             style={{ fontFamily: "Nunito, sans-serif" }}
           >
-            {["Welcome", "to"].map((w, i) => (
-              <motion.span
-                key={w}
-                className="mr-[0.25em] inline-block"
-                initial={{ opacity: 0, y: 40, rotateX: -60 }}
-                animate={{ opacity: 1, y: 0, rotateX: 0 }}
-                transition={{ duration: 0.9, delay: 0.1 + i * 0.08, ease: EASE }}
-              >
-                {w}
-              </motion.span>
-            ))}
-            <br />
-            <motion.span
-              className="mr-[0.25em] inline-block"
-              initial={{ opacity: 0, y: 40, rotateX: -60 }}
-              animate={{ opacity: 1, y: 0, rotateX: 0 }}
-              transition={{ duration: 0.9, delay: 0.26, ease: EASE }}
-            >
+            Welcome to{" "}
+            <span className="text-shimmer">
               CLT
-            </motion.span>
-            <motion.span
-              className="text-shimmer inline-block pb-2"
-              style={{ fontFamily: "Arial, sans-serif", fontWeight: 100 }}
-              initial={{ opacity: 0, y: 40, rotateX: -60 }}
-              animate={{ opacity: 1, y: 0, rotateX: 0 }}
-              transition={{ duration: 0.9, delay: 0.34, ease: EASE }}
-            >
+              <br />
               CommunityHub
-            </motion.span>
+            </span>
           </h1>
 
-          <motion.p
-            className="mb-10 max-w-xl text-xl leading-relaxed text-gray-300 md:text-2xl"
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.8, delay: 0.5, ease: EASE }}
-          >
+          <p className="hero-rise mt-4 max-w-xl text-base leading-relaxed text-gray-300 [animation-delay:80ms] [text-wrap:pretty] sm:text-lg lg:mt-[clamp(1rem,2.6svh,1.5rem)] xl:text-xl">
             Charlotte&apos;s digital resource hub: one searchable, mapped directory of the clubs, non-profits, events, and services you need.
-          </motion.p>
+          </p>
 
-          <motion.div
-            className="flex flex-col gap-4 sm:flex-row"
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.8, delay: 0.65, ease: EASE }}
-          >
-            <Magnetic>
-              <Link href="/get-started" className="btn-primary group w-full px-9 py-4 text-lg sm:w-auto">
+          <div className="hero-rise relative z-20 mt-6 max-w-xl [animation-delay:160ms] lg:mt-[clamp(1.25rem,3.4svh,2rem)]">
+            <HeroSearch onPick={(org) => setCityRequest({ org })} />
+          </div>
+
+          <div className="hero-rise mt-5 flex gap-3 [animation-delay:240ms] max-[359px]:flex-col sm:gap-4 lg:mt-[clamp(1rem,3.4svh,2rem)]">
+            <Magnetic className="flex-1 sm:flex-none">
+              <Link href="/get-started" className="btn-primary group min-h-[52px] w-full px-4 text-base sm:w-auto sm:px-8 sm:text-lg">
                 <span className="relative z-10">Get Started</span>
-                <HiArrowRight className="relative z-10 h-5 w-5 transition-transform duration-300 group-hover:translate-x-1" />
+                <HiArrowRight aria-hidden="true" className="relative z-10 h-5 w-5 transition-transform duration-300 group-hover:translate-x-1" />
                 <span aria-hidden className="btn-sheen" />
               </Link>
             </Magnetic>
-            <Magnetic>
-              <a href="#explore" className="btn-glass w-full px-9 py-4 text-lg sm:w-auto">
+            <Magnetic className="flex-1 sm:flex-none">
+              <a href="#explore" className="btn-glass min-h-[52px] w-full px-4 text-base sm:w-auto sm:px-8 sm:text-lg">
                 Explore listings
               </a>
             </Magnetic>
-          </motion.div>
-
-          <motion.p
-            className="mt-12 hidden max-w-sm border-l border-white/15 pl-4 text-sm leading-relaxed text-gray-400 lg:block"
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            transition={{ duration: 0.5, delay: 0.6 }}
-          >
-            One club, one cause, one connection at a time — <span className="text-gray-300">rise higher with Charlotte.</span>
-          </motion.p>
+          </div>
         </motion.div>
 
-        <motion.a
-          href="#stats"
+        <a
+          href="#explore"
           aria-label="Scroll to the next section"
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          transition={{ delay: 1.6 }}
-          className="absolute bottom-6 left-1/2 z-10 hidden -translate-x-1/2 flex-col items-center gap-1 text-xs font-medium uppercase tracking-[0.25em] text-gray-400 transition-colors hover:text-white lg:flex"
+          className="absolute bottom-5 left-1/2 z-10 hidden h-11 w-11 -translate-x-1/2 place-items-center rounded-full text-gray-300 transition-colors hover:text-white lg:grid"
         >
-          Scroll
-          <HiChevronDown aria-hidden="true" className="h-5 w-5 animate-float" />
-        </motion.a>
+          <HiChevronDown aria-hidden="true" className="h-7 w-7 animate-float" />
+        </a>
       </section>
 
       {/* the night hero fades into the light page (isolation -> opportunity) */}
       <NightToDay reduceMotion={prefs.reduceMotion} />
+
+      {/* ================= EXPLORER: the 3D city, straight after the skyline ================= */}
+      <section id="explore" className="relative z-10 scroll-mt-24 px-4 pb-16 pt-10 md:px-12">
+        <div className="relative mx-auto max-w-7xl">
+          <SectionHeading compact title="Browse what's already here" sub="A sample of the real clubs, non-profits, services and classes listed on CLT CommunityHub." />
+          <CityExplorer request={cityRequest} />
+        </div>
+      </section>
 
       {/* ================= STATS ================= */}
       <section id="stats" aria-label="CLT CommunityHub at a glance" className="relative z-10 scroll-mt-24 px-4 py-10 md:px-12">
@@ -443,16 +405,6 @@ export default function Home() {
               </motion.div>
             );
           })}
-        </div>
-      </section>
-
-      <SectionDivider />
-
-      {/* ================= EXPLORER ================= */}
-      <section id="explore" className="relative z-10 scroll-mt-24 px-4 py-28 md:px-12">
-        <div className="relative mx-auto max-w-7xl">
-          <SectionHeading title="Browse what's already here" sub="A sample of the real clubs, non-profits, services and classes listed on CLT CommunityHub." />
-          <CityExplorer />
         </div>
       </section>
 

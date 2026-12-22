@@ -9,14 +9,16 @@ import { UnrealBloomPass } from "three/examples/jsm/postprocessing/UnrealBloomPa
 import { OutputPass } from "three/examples/jsm/postprocessing/OutputPass.js";
 import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment.js";
 import { RoundedBoxGeometry } from "three/examples/jsm/geometries/RoundedBoxGeometry.js";
+import { CATEGORY_STYLE, ORGS, kindLabel } from "@/lib/communityData";
 
 /**
- * "Keep climbing" — a chrome coin stamped with the CLT CommunityHub logo hops up an
- * endless staircase. The motion is physical: anticipation crouch, ballistic arc
- * (constant forward speed + gravity), whole flips so the logo always lands upright,
- * trampoline steps, damped secondary bounces and a settling wobble. The camera
- * follows the coin with a soft lag. Each landing lights the step and pops a real
- * community milestone. Shadows + contact shading + bloom. Pauses offscreen.
+ * "Keep climbing" — a gold coin stamped with the CLT CommunityHub logo hops up an endless
+ * staircase towards the sunrise in the next section. The motion is physical: anticipation
+ * crouch, ballistic arc (constant forward speed + gravity), whole flips so the logo always
+ * lands upright, trampoline steps, damped secondary bounces and a settling wobble. The camera
+ * follows the coin with a soft lag. Every step belongs to a real listing: landing on it lights
+ * the step in that listing's category colour and names it. Shadows + contact shading + bloom.
+ * Pauses offscreen. Without WebGL the hero is simply the copy on the night background.
  */
 
 // Big steps, few in frame — keeps the eye on the coin
@@ -31,16 +33,11 @@ const COIN_Z = 1.6;
 const GRAVITY = 22; // for the post-landing bounces (world units / s²)
 const BASE_YAW = -0.75; // coin turned so the logo faces the camera at an angle
 
-const MILESTONES = [
-  { title: "Joined a club", org: "CAIVO", color: "#5eead4" },
-  { title: "Found a tutor", org: "STEMReach", color: "#a5b4fc" },
-  { title: "Volunteered", org: "Snack Packs for Hope", color: "#fda4af" },
-  { title: "Ran a charity race", org: "Stride Forward Foundation", color: "#ffffff" },
-  { title: "Took a class", org: "AP Computer Science Principles", color: "#a5b4fc" },
-  { title: "Supported a non-profit", org: "ESSAM", color: "#fda4af" },
-  { title: "Learned with peers", org: "ESL Teen Tutors", color: "#5eead4" },
-  { title: "Started your own club", org: "on CLT CommunityHub", color: "#ffffff" },
-];
+// Walk through the listings 11 at a time: 11 and the number of listings share no factor, so every
+// listing gets a turn, and neighbouring steps come from different categories.
+const STRIDE = 11;
+const LABEL_TIME = 2.6; // the longest a listing's name stays up, in seconds
+const LABEL_FADE = 0.25;
 
 const SPARK_VERTEX = /* glsl */ `
   attribute float aAlpha;
@@ -92,6 +89,63 @@ function rampTexture() {
   return new THREE.CanvasTexture(c);
 }
 
+/**
+ * Draws the coin's face from the logo: a gold disc with a raised rim and the logo in navy.
+ * `height` is the same drawing in greys, used to emboss it (light = raised).
+ */
+function coinFaces(logo: HTMLImageElement) {
+  const size = 1024;
+  const mid = size / 2;
+  const canvas = () => {
+    const c = document.createElement("canvas");
+    c.width = c.height = size;
+    return c;
+  };
+
+  // the logo file is white on black, so its brightness becomes the stamp's transparency
+  const stamp = canvas();
+  const g = stamp.getContext("2d")!;
+  const w = size * 0.8;
+  g.drawImage(logo, mid - w / 2, mid - w / 2, w, w);
+  const pixels = g.getImageData(0, 0, size, size);
+  for (let i = 0; i < pixels.data.length; i += 4) {
+    const bright = pixels.data[i] / 255;
+    pixels.data[i + 3] *= Math.min(1, Math.max(0, (bright - 0.3) / 0.4));
+  }
+  const paint = (colour: string) => {
+    const c = canvas();
+    const p = c.getContext("2d")!;
+    p.putImageData(pixels, 0, 0);
+    p.globalCompositeOperation = "source-in";
+    p.fillStyle = colour;
+    p.fillRect(0, 0, size, size);
+    return c;
+  };
+
+  const face = (base: string, rim: string, groove: string, mark: string) => {
+    const c = canvas();
+    const p = c.getContext("2d")!;
+    p.fillStyle = base;
+    p.fillRect(0, 0, size, size);
+    p.lineWidth = 62;
+    p.strokeStyle = rim;
+    p.beginPath();
+    p.arc(mid, mid, mid - 31, 0, Math.PI * 2);
+    p.stroke();
+    p.lineWidth = 10;
+    p.strokeStyle = groove;
+    p.beginPath();
+    p.arc(mid, mid, mid - 67, 0, Math.PI * 2);
+    p.stroke();
+    p.drawImage(paint(mark), 0, 0);
+    return c;
+  };
+  return {
+    colour: face("#f3b73e", "#ffd166", "#a86a12", "#141a38"),
+    height: face("#777777", "#ffffff", "#222222", "#dddddd"),
+  };
+}
+
 export default function StairsHero({ className = "" }: { className?: string }) {
   const mountRef = useRef<HTMLDivElement>(null);
   const labelRef = useRef<HTMLDivElement>(null);
@@ -128,6 +182,7 @@ export default function StairsHero({ className = "" }: { className?: string }) {
     const camOffset = new THREE.Vector3(-7.6, 6.6, 12.4);
     const camTarget = new THREE.Vector3(1.1, 1.0, 0.4);
 
+    let disposed = false; // the logo can finish loading after the visitor has left
     const disposables: { dispose: () => void }[] = [];
     const track = <T extends { dispose: () => void }>(d: T) => (disposables.push(d), d);
 
@@ -138,14 +193,14 @@ export default function StairsHero({ className = "" }: { className?: string }) {
     disposables.push(envRT, pmrem);
 
     // ---------- Lights ----------
-    scene.add(new THREE.HemisphereLight(0x50557f, 0x000000, 0.06));
+    scene.add(new THREE.HemisphereLight(0x5a6a8f, 0x000000, 0.12));
     // faint fill from the left so the shadowed risers keep a hint of form
-    const fill = new THREE.DirectionalLight(0xb8bfe8, 0.22);
+    const fill = new THREE.DirectionalLight(0x9fb8d8, 0.24);
     fill.position.set(-8, 6, 6);
     scene.add(fill);
     // main light: a tight pool that tracks the coin, from the upper right, casting
     // each higher step's shadow across the tread below
-    const spot = new THREE.SpotLight(0xffffff, 450, 40, 0.36, 0.95, 1.5);
+    const spot = new THREE.SpotLight(0xffe9cf, 330, 40, 0.36, 0.95, 1.5);
     spot.castShadow = true;
     spot.shadow.mapSize.set(small ? 1024 : 2048, small ? 1024 : 2048);
     spot.shadow.camera.near = 6;
@@ -154,10 +209,11 @@ export default function StairsHero({ className = "" }: { className?: string }) {
     spot.shadow.normalBias = 0.03;
     scene.add(spot, spot.target);
     const SPOT_OFFSET = new THREE.Vector3(10.5, 14, 5);
-    const rim = new THREE.DirectionalLight(0x8b93ff, 1.8);
+    // low sun behind the top of the stairs: warms the treads the coin is climbing towards
+    const rim = new THREE.DirectionalLight(0xffae6b, 1.6);
     rim.position.set(7, 5, -8);
     scene.add(rim);
-    const coinLight = new THREE.PointLight(0xc7d2fe, 4, 4, 2);
+    const coinLight = new THREE.PointLight(0xffe2b0, 1, 4, 2);
     scene.add(coinLight);
 
     // ---------- Steps ----------
@@ -165,7 +221,7 @@ export default function StairsHero({ className = "" }: { className?: string }) {
     blockGeo.translate(0, -BLOCK_H / 2, 0); // top surface at y = 0
     const blockMat = track(
       new THREE.MeshPhysicalMaterial({
-        color: 0x17161f, // dark, near-neutral with a hint of violet
+        color: 0x141a2c, // night navy, like the page behind it
         roughness: 0.6,
         metalness: 0.08,
         clearcoat: 0.35,
@@ -178,7 +234,7 @@ export default function StairsHero({ className = "" }: { className?: string }) {
       radialTexture([
         [0, "rgba(255,255,255,0.9)"],
         [0.3, "rgba(255,255,255,0.3)"],
-        [0.7, "rgba(94,234,212,0.08)"],
+        [0.7, "rgba(255,255,255,0.08)"],
         [1, "rgba(0,0,0,0)"],
       ])
     );
@@ -219,7 +275,7 @@ export default function StairsHero({ className = "" }: { className?: string }) {
       riserAO.position.set(-W / 2 - 0.004, -H + 0.25, 0);
       group.add(riserAO);
 
-      const edgeMat = track(new THREE.MeshBasicMaterial({ color: 0xc7d2fe, transparent: true, opacity: 0.16 }));
+      const edgeMat = track(new THREE.MeshBasicMaterial({ color: 0xffe2b8, transparent: true, opacity: 0.16 }));
       const edge = new THREE.Mesh(edgeGeo, edgeMat);
       edge.position.set(0, -0.03, D / 2 + 0.002);
       group.add(edge);
@@ -237,28 +293,32 @@ export default function StairsHero({ className = "" }: { className?: string }) {
 
     // ---------- Coin with the CLT logo ----------
     let redrawStill: (() => void) | null = null;
-    const logoTex = new THREE.TextureLoader().load("/ct.png", () => redrawStill?.());
-    logoTex.colorSpace = THREE.SRGBColorSpace;
-    logoTex.anisotropy = 8;
-    disposables.push(logoTex);
     const coinGeo = track(new THREE.CylinderGeometry(R, R, T, 96, 1));
     coinGeo.rotateX(Math.PI / 2); // faces point at the camera (+z / -z)
-    const sideMat = track(new THREE.MeshPhysicalMaterial({ color: 0xc9cce0, metalness: 1, roughness: 0.16, envMapIntensity: 1.2 }));
-    const faceMat = track(
-      new THREE.MeshPhysicalMaterial({
-        color: 0xb9bdd6,
-        metalness: 1,
-        roughness: 0.28,
-        envMapIntensity: 1.0,
-        bumpMap: logoTex,
-        bumpScale: 6,
-        emissive: 0xa5b4fc,
-        emissiveMap: logoTex,
-        emissiveIntensity: 0.16,
-        clearcoat: 1,
-        clearcoatRoughness: 0.15,
-      })
-    );
+    // three.js lays pictures on cylinder ends sideways, so place the logo by position instead:
+    // upright on the front, and mirrored on the back so it still reads the right way round
+    const { position: pos, normal, uv } = coinGeo.attributes;
+    for (let i = 0; i < pos.count; i++) {
+      const facing = Math.round(normal.getZ(i)); // 1 front, -1 back, 0 edge
+      if (facing) uv.setXY(i, 0.5 + (facing * pos.getX(i)) / (2 * R), 0.5 + pos.getY(i) / (2 * R));
+    }
+    const sideMat = track(new THREE.MeshStandardMaterial({ color: 0xe0a02e, metalness: 0.8, roughness: 0.45, envMapIntensity: 0.6 }));
+    // mostly matte: a mirror-like face reflects the room and washes the logo out
+    const faceMat = track(new THREE.MeshStandardMaterial({ color: 0xf3b73e, metalness: 0.25, roughness: 0.5, envMapIntensity: 0.45 }));
+    const logo = new window.Image();
+    logo.onload = () => {
+      if (disposed) return;
+      const { colour, height } = coinFaces(logo);
+      const map = track(new THREE.CanvasTexture(colour));
+      map.colorSpace = THREE.SRGBColorSpace;
+      const bumpMap = track(new THREE.CanvasTexture(height));
+      map.anisotropy = bumpMap.anisotropy = 8;
+      faceMat.color.set(0xffffff);
+      Object.assign(faceMat, { map, bumpMap, bumpScale: 3 });
+      faceMat.needsUpdate = true;
+      redrawStill?.();
+    };
+    logo.src = "/ct.png";
     const coin = new THREE.Mesh(coinGeo, [sideMat, faceMat, faceMat]);
     coin.castShadow = true;
     const coinPivot = new THREE.Group(); // squash/stretch lives here (never rotates)
@@ -268,8 +328,8 @@ export default function StairsHero({ className = "" }: { className?: string }) {
     const haloTex = track(
       radialTexture(
         [
-          [0, "rgba(199,210,254,0.55)"],
-          [0.4, "rgba(129,140,248,0.18)"],
+          [0, "rgba(255,226,176,0.5)"],
+          [0.4, "rgba(255,190,110,0.14)"],
           [1, "rgba(0,0,0,0)"],
         ],
         128
@@ -282,7 +342,7 @@ export default function StairsHero({ className = "" }: { className?: string }) {
 
     const rippleGeo = track(new THREE.RingGeometry(R * 0.92, R * 1.02, 64));
     rippleGeo.rotateX(-Math.PI / 2);
-    const rippleMat = track(new THREE.MeshBasicMaterial({ color: 0xc7d2fe, transparent: true, opacity: 0, depthWrite: false, blending: THREE.AdditiveBlending }));
+    const rippleMat = track(new THREE.MeshBasicMaterial({ color: 0xffe2b0, transparent: true, opacity: 0, depthWrite: false, blending: THREE.AdditiveBlending }));
     const ripple = new THREE.Mesh(rippleGeo, rippleMat);
     scene.add(ripple);
     let rippleT = 1;
@@ -300,7 +360,7 @@ export default function StairsHero({ className = "" }: { className?: string }) {
     sparkGeo.setAttribute("aSize", new THREE.BufferAttribute(sSize, 1));
     const sparkMat = track(
       new THREE.ShaderMaterial({
-        uniforms: { uPixelRatio: { value: pixelRatio }, uColor: { value: new THREE.Color(0xc7d2fe) } },
+        uniforms: { uPixelRatio: { value: pixelRatio }, uColor: { value: new THREE.Color(0xffd48a) } },
         vertexShader: SPARK_VERTEX,
         fragmentShader: SPARK_FRAGMENT,
         transparent: true,
@@ -327,7 +387,7 @@ export default function StairsHero({ className = "" }: { className?: string }) {
     dustGeo.setAttribute("aSize", new THREE.BufferAttribute(new Float32Array(DU).map(() => 2 + Math.random() * 4), 1));
     const dustMat = track(
       new THREE.ShaderMaterial({
-        uniforms: { uPixelRatio: { value: pixelRatio }, uColor: { value: new THREE.Color(0x8b93c9) } },
+        uniforms: { uPixelRatio: { value: pixelRatio }, uColor: { value: new THREE.Color(0xb9b2a6) } },
         vertexShader: SPARK_VERTEX,
         fragmentShader: SPARK_FRAGMENT,
         transparent: true,
@@ -342,7 +402,7 @@ export default function StairsHero({ className = "" }: { className?: string }) {
     // ---------- Post-processing ----------
     const composer = new EffectComposer(renderer);
     composer.addPass(new RenderPass(scene, camera));
-    const bloom = new UnrealBloomPass(new THREE.Vector2(256, 256), 0.42, 0.6, 0.88);
+    const bloom = new UnrealBloomPass(new THREE.Vector2(256, 256), 0.22, 0.5, 0.9);
     composer.addPass(bloom);
     composer.addPass(new OutputPass());
 
@@ -355,7 +415,7 @@ export default function StairsHero({ className = "" }: { className?: string }) {
       bloom.resolution.set(w / 2, h / 2);
       camera.aspect = w / h;
       if (camera.aspect > 1.2) camera.setViewOffset(w, h, -w * 0.2, -h * 0.02, w, h);
-      else camera.clearViewOffset();
+      else camera.setViewOffset(w, h, 0, h * 0.1, w, h); // stacked layout: lift the coin nearer the copy
       camera.zoom = camera.aspect < 1 ? 0.62 + camera.aspect * 0.25 : 1;
       camera.updateProjectionMatrix();
       redrawStill?.();
@@ -372,32 +432,35 @@ export default function StairsHero({ className = "" }: { className?: string }) {
     };
     window.addEventListener("pointermove", onPointer, { passive: true });
 
-    // ---------- Milestone label ----------
-    const titleEl = label.querySelector<HTMLElement>("[data-title]")!;
-    const orgEl = label.querySelector<HTMLElement>("[data-org]")!;
+    // ---------- Label: the listing on this step ----------
+    const nameEl = label.querySelector<HTMLElement>("[data-name]")!;
+    const kindEl = label.querySelector<HTMLElement>("[data-kind]")!;
     const dotEl = label.querySelector<HTMLElement>("[data-dot]")!;
-    let milestone = 0;
+    let turn = 0;
     let labelStep = -1;
     let labelAge = 99;
-    const showMilestone = (step: number) => {
-      const m = MILESTONES[milestone++ % MILESTONES.length];
-      titleEl.textContent = m.title;
-      orgEl.textContent = m.org;
-      dotEl.style.background = m.color;
-      dotEl.style.boxShadow = `0 0 12px 2px ${m.color}`;
+    const showListing = (step: number) => {
+      const org = ORGS[(turn++ * STRIDE) % ORGS.length];
+      const colour = CATEGORY_STYLE[org.category].building;
+      nameEl.textContent = org.name;
+      kindEl.textContent = `${kindLabel(org)} · ${org.category}`;
+      dotEl.style.background = colour;
+      blockAt(step)?.glowMat.color.set(colour);
       labelStep = step;
       labelAge = 0;
     };
     const tmpV = new THREE.Vector3();
     const placeLabel = (cam: number) => {
-      const visible = labelAge < 1.5;
+      const visible = labelAge < LABEL_TIME;
       const fadeIn = Math.min(1, labelAge / 0.25);
-      const fadeOut = 1 - Math.max(0, (labelAge - 1.15) / 0.35);
+      const fadeOut = Math.min(1, (LABEL_TIME - labelAge) / LABEL_FADE);
       label.style.opacity = visible ? String(Math.max(0, fadeIn * fadeOut)) : "0";
       if (!visible) return;
-      tmpV.set((labelStep - cam) * W, (labelStep - cam) * H + R * 2 + 0.85 + labelAge * 0.1, COIN_Z);
+      tmpV.set((labelStep - cam) * W, (labelStep - cam) * H + R * 2 + 0.6 + labelAge * 0.1, COIN_Z);
       tmpV.project(camera);
-      const x = (tmpV.x * 0.5 + 0.5) * mount.clientWidth;
+      // keep long names on the screen
+      const half = label.offsetWidth / 2 + 12;
+      const x = Math.max(half, Math.min(mount.clientWidth - half, (tmpV.x * 0.5 + 0.5) * mount.clientWidth));
       const y = (-tmpV.y * 0.5 + 0.5) * mount.clientHeight;
       label.style.transform = `translate(${x}px, ${y}px) translate(-50%, -100%) scale(${0.9 + fadeIn * 0.1})`;
     };
@@ -434,6 +497,7 @@ export default function StairsHero({ className = "" }: { className?: string }) {
       coinState.rollFrom = coinState.roll;
       coinState.phase = "air";
       coinState.t = 0;
+      labelAge = Math.max(labelAge, LABEL_TIME - LABEL_FADE); // clear the name out of the coin's way
       const from = blockAt(coinState.step);
       if (from) from.vy += 1.4; // the step springs up as it releases the coin
       coinState.squash = -0.14; // stretch on take-off
@@ -459,7 +523,7 @@ export default function StairsHero({ className = "" }: { className?: string }) {
       coinState.wobbleV = 3.2 * impact; // rocks as it settles
       rippleT = 0;
       rippleStep = coinState.step;
-      showMilestone(coinState.step);
+      showListing(coinState.step);
     };
 
     // ---------- Animation ----------
@@ -507,7 +571,7 @@ export default function StairsHero({ className = "" }: { className?: string }) {
         if (cs.bounceV === 0 && cs.bounceY === 0 && Math.abs(cs.wobble) < 0.01 && cs.t > 0.5) {
           cs.phase = "rest";
           cs.t = 0;
-          cs.restFor = 0.25 + Math.random() * 0.35;
+          cs.restFor = 0.7 + Math.random() * 0.4; // long enough to read the name
         }
       } else if (cs.phase === "rest") {
         if (!reduceMotion && cs.t > cs.restFor) {
@@ -565,7 +629,7 @@ export default function StairsHero({ className = "" }: { className?: string }) {
 
       coinLight.position.set(cx - 0.4, cy + 0.8, COIN_Z + 1.4);
       halo.position.set(cx, cy, COIN_Z - 0.5);
-      haloMat.opacity = 0.1 + (cs.phase === "air" ? Math.sin(airS * Math.PI) * 0.16 : 0);
+      haloMat.opacity = 0.05 + (cs.phase === "air" ? Math.sin(airS * Math.PI) * 0.08 : 0);
 
       // spotlight tracks the coin so it's always the brightest thing on screen
       spot.target.position.set(cx, cy - R, COIN_Z - 0.6);
@@ -646,7 +710,7 @@ export default function StairsHero({ className = "" }: { className?: string }) {
       if (!raf) renderFrame(0);
     };
     if (reduceMotion) {
-      showMilestone(1);
+      showListing(1);
       labelAge = 0.6;
       renderFrame(0);
     } else start();
@@ -662,6 +726,7 @@ export default function StairsHero({ className = "" }: { className?: string }) {
 
     return () => {
       stop();
+      disposed = true;
       redrawStill = null;
       io.disconnect();
       ro.disconnect();
@@ -679,14 +744,14 @@ export default function StairsHero({ className = "" }: { className?: string }) {
     <div ref={mountRef} className={`relative ${className}`} aria-hidden="true">
       <div
         ref={labelRef}
-        className="pointer-events-none absolute left-0 top-0 whitespace-nowrap rounded-2xl border border-white/15 bg-black/70 px-4 py-2.5 opacity-0 shadow-[0_12px_32px_-12px_rgba(0,0,0,0.6)] backdrop-blur-md"
+        className="pointer-events-none absolute left-0 top-0 w-max max-w-[min(20rem,calc(100%-1.5rem))] rounded-2xl border border-white/15 bg-black/90 px-4 py-2.5 opacity-0 shadow-[0_12px_32px_-12px_rgba(0,0,0,0.6)]"
         style={{ willChange: "transform, opacity" }}
       >
         <div className="flex items-center gap-2.5">
-          <span data-dot className="h-2 w-2 rounded-full" />
-          <span data-title className="text-sm font-semibold text-white" />
+          <span data-dot className="h-2.5 w-2.5 shrink-0 rounded-full" />
+          <span data-name className="text-sm font-semibold text-white" />
         </div>
-        <span data-org className="mt-0.5 block pl-[18px] text-xs font-medium text-gray-400" />
+        <span data-kind className="mt-0.5 block pl-5 text-xs font-medium text-gray-300" />
       </div>
     </div>
   );
