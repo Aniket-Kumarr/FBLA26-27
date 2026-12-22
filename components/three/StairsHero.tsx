@@ -177,7 +177,7 @@ export default function StairsHero({ className = "" }: { className?: string }) {
     const glowTex = track(
       radialTexture([
         [0, "rgba(255,255,255,0.9)"],
-        [0.3, "rgba(165,180,252,0.45)"],
+        [0.3, "rgba(255,255,255,0.3)"],
         [0.7, "rgba(94,234,212,0.08)"],
         [1, "rgba(0,0,0,0)"],
       ])
@@ -679,7 +679,7 @@ export default function StairsHero({ className = "" }: { className?: string }) {
     <div ref={mountRef} className={`relative ${className}`} aria-hidden="true">
       <div
         ref={labelRef}
-        className="pointer-events-none absolute left-0 top-0 whitespace-nowrap rounded-2xl border border-white/15 bg-black/70 px-4 py-2.5 opacity-0 shadow-[0_12px_40px_-12px_rgba(165,180,252,0.45)] backdrop-blur-md"
+        className="pointer-events-none absolute left-0 top-0 whitespace-nowrap rounded-2xl border border-white/15 bg-black/70 px-4 py-2.5 opacity-0 shadow-[0_12px_32px_-12px_rgba(0,0,0,0.6)] backdrop-blur-md"
         style={{ willChange: "transform, opacity" }}
       >
         <div className="flex items-center gap-2.5">

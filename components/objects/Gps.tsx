@@ -327,7 +327,7 @@ export default function Gps(props: GpsProps) {
   return (
     <div onPointerMove={onMove} onPointerLeave={onLeave} onPointerEnter={preloadMap} className="relative mx-auto w-[min(86vw,480px)] pb-24 pt-10 [perspective:1400px]">
       {/* soft shadow on the "table" under the unit */}
-      <div aria-hidden className="absolute inset-x-[12%] bottom-8 h-10 rounded-[50%] bg-indigo-400/25 blur-2xl" />
+      <div aria-hidden className="absolute inset-x-[12%] bottom-8 h-10 rounded-[50%] bg-black/25 blur-xl" />
 
       <div className={still ? "" : "animate-float"}>
         <motion.div className="relative aspect-[3/2]" style={{ rotateX, rotateY, transformStyle: "preserve-3d" }}>
@@ -396,7 +396,7 @@ export default function Gps(props: GpsProps) {
               <span className="text-[11px] font-extrabold uppercase tracking-[0.3em] text-gray-300 sm:text-xs">CLT · NAV</span>
               <span className="flex items-center gap-2">
                 {status === "ready" && <span className="mr-1 text-[10px] font-bold text-gray-300 sm:text-[11px]">{listings.length} pins</span>}
-                <span className="h-2 w-2 rounded-full bg-teal-300 shadow-[0_0_8px_2px_rgba(94,234,212,0.7)]" />
+                <span className="h-2 w-2 rounded-full bg-teal-300" />
                 <span className="h-2.5 w-7 rounded-full bg-black/60" />
                 <span className="h-2.5 w-7 rounded-full bg-black/60" />
               </span>

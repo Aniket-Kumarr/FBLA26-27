@@ -34,13 +34,9 @@ export default function CommunityTreeSection() {
 
   return (
     <section ref={ref} id="community-tree" aria-labelledby="tree-heading" className="relative z-10 scroll-mt-24 overflow-hidden px-4 py-28 md:px-12">
-      <div aria-hidden className="pointer-events-none absolute left-1/2 top-1/3 h-[32rem] w-[56rem] -translate-x-1/2 rounded-full bg-rose-300/10 blur-[140px]" />
 
       <div className="relative mx-auto mb-14 max-w-4xl text-center">
-        <span className="inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/[0.04] px-4 py-1.5 text-xs font-semibold uppercase tracking-[0.2em] text-gray-300">
-          One canopy
-        </span>
-        <h2 id="tree-heading" className="mt-6 text-4xl font-extrabold tracking-tight text-white md:text-6xl" style={{ fontFamily: "Nunito, sans-serif" }}>
+        <h2 id="tree-heading" className="text-4xl font-extrabold tracking-tight text-white md:text-6xl" style={{ fontFamily: "Nunito, sans-serif" }}>
           Connected on one side. <span className="text-shimmer">Empty on the other.</span>
         </h2>
         <p className="mx-auto mt-6 max-w-2xl text-lg leading-relaxed text-gray-400 md:text-xl">

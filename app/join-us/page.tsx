@@ -77,7 +77,7 @@ export default function JoinUsPage() {
                         transition={{ duration: 0.5, delay: 0.4 + i * 0.12, ease: EASE }}
                         className="relative flex items-start gap-4 text-gray-300"
                       >
-                        <span className="flex h-7 w-7 flex-shrink-0 items-center justify-center rounded-full border border-white/20 bg-black shadow-[0_0_16px_-4px_rgba(165,180,252,0.8)]">
+                        <span className="flex h-7 w-7 flex-shrink-0 items-center justify-center rounded-full border border-white/20 bg-black">
                           <HiCheck aria-hidden="true" className="h-3.5 w-3.5 text-white" />
                         </span>
                         <span className="pt-0.5 font-sans">{step}</span>

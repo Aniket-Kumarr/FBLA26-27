@@ -3,7 +3,8 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
-import { usePathname, useRouter } from "next/navigation";
+import { usePathname } from "next/navigation";
+import { signOut } from "next-auth/react";
 import { HiHome, HiInformationCircle, HiBookOpen, HiUsers, HiDocumentText } from "react-icons/hi";
 import { useDialog } from "@/lib/useDialog";
 
@@ -16,9 +17,9 @@ const dashboardNavLinks = [
 ];
 
 export default function DashboardNavbar() {
-    const router = useRouter();
     const [isOpen, setIsOpen] = useState(false);
     const [showLogoutConfirm, setShowLogoutConfirm] = useState(false);
+    const [loggingOut, setLoggingOut] = useState(false);
     const pathname = usePathname();
     const logoutRef = useDialog<HTMLDivElement>(showLogoutConfirm, () => setShowLogoutConfirm(false));
 
@@ -33,9 +34,10 @@ export default function DashboardNavbar() {
         setShowLogoutConfirm(true);
     };
 
-    const confirmLogout = () => {
-        setShowLogoutConfirm(false);
-        router.push("/");
+    // ends the NextAuth session (clears the cookie), then returns to the home page
+    const confirmLogout = async () => {
+        setLoggingOut(true);
+        await signOut({ callbackUrl: "/" });
     };
 
     const cancelLogout = () => {
@@ -201,9 +203,11 @@ export default function DashboardNavbar() {
                             <button
                                 type="button"
                                 onClick={confirmLogout}
-                                className="flex-1 px-6 py-3 font-sans font-semibold text-black transition-all duration-300 bg-white border-2 border-white hover:bg-gray-200 rounded-xl"
+                                disabled={loggingOut}
+                                aria-busy={loggingOut}
+                                className="flex-1 px-6 py-3 font-sans font-semibold text-black transition-all duration-300 bg-white border-2 border-white hover:bg-gray-200 disabled:opacity-60 rounded-xl"
                             >
-                                Log Out
+                                {loggingOut ? "Logging out…" : "Log Out"}
                             </button>
                         </div>
                     </div>

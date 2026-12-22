@@ -62,6 +62,19 @@ export type Category = "STEM" | "Health & Wellness" | "Community & Service" | "B
 
 export const CATEGORIES: Category[] = ["STEM", "Health & Wellness", "Community & Service", "Business & Leadership", "Classes"];
 
+/**
+ * One colour per category, used by the mini Charlotte on the home page.
+ * `hex` is dark enough for text and tabs on the cream page (WCAG AA); `building` is the
+ * brighter paint used on the 3D buildings.
+ */
+export const CATEGORY_STYLE: Record<Category, { hex: string; building: string }> = {
+  STEM: { hex: "#0F766E", building: "#22A594" },
+  "Health & Wellness": { hex: "#BE123C", building: "#E4637B" },
+  "Community & Service": { hex: "#B45309", building: "#EBA53F" },
+  "Business & Leadership": { hex: "#334155", building: "#45639B" },
+  Classes: { hex: "#4338CA", building: "#6F86DF" },
+};
+
 export type Org = { name: string; category: Category; kind: Kind | "class"; blurb: string };
 
 export const ORGS: Org[] = [

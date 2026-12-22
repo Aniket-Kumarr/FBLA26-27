@@ -43,7 +43,7 @@ export default function AccessibilityMenu() {
         onClick={() => setOpen(true)}
         aria-haspopup="dialog"
         aria-expanded={open}
-        className="fixed bottom-6 left-6 z-[90] flex h-12 w-12 items-center justify-center rounded-full border border-white/20 bg-black/80 text-white shadow-[0_0_30px_-8px_rgba(165,180,252,0.8)] backdrop-blur transition-colors hover:border-white/50 hover:bg-white/10"
+        className="fixed bottom-6 left-6 z-[90] flex h-12 w-12 items-center justify-center rounded-full border border-white/20 bg-black/80 text-white shadow-[0_8px_20px_-8px_rgba(0,0,0,0.55)] backdrop-blur transition-colors hover:border-white/50 hover:bg-white/10"
       >
         <AccessIcon className="h-7 w-7" />
         <span className="sr-only">Accessibility settings</span>

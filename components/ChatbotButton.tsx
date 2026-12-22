@@ -149,17 +149,18 @@ export default function ChatbotButton() {
                 const data = await response.json().catch(() => ({}));
 
                 if (!response.ok || data.error) {
-                    console.error('API error response:', data);
+                    // technical details stay in the console; people only ever see a friendly message
+                    console.warn('Assistant request failed:', response.status, data.error ?? '');
                     const details = data.details ?? '';
                     const is429 = response.status === 429 || /429|quota|rate limit/i.test(details);
-                    const isKeyError = response.status === 401 || response.status === 403 || /API key not configured|invalid API key|API_KEY|permission denied|authentication/i.test(details);
+                    const isKeyError = response.status === 503 || response.status === 401 || response.status === 403 || /API key not configured|invalid API key|API_KEY|permission denied|authentication/i.test(details);
                     if (is429) {
-                        throw new Error('Rate limit reached. The free tier allows a few requests per minute. Please wait a minute and try again.');
+                        throw new Error("I'm getting a lot of questions right now. Please wait a minute and try again.");
                     }
                     if (isKeyError) {
-                        throw new Error('Chat is not configured: check GEMINI_API_KEY in .env.local (from aistudio.google.com). Restart the dev server after changing env.');
+                        throw new Error("The assistant is offline right now. You can still search every listing and use the map on this page.");
                     }
-                    throw new Error(details ? `${data.error || 'Error'}: ${details}` : (data.error || `API error: ${response.status}`));
+                    throw new Error("Sorry, I couldn't answer that just now. Please try again in a moment.");
                 }
 
                 // Remove loading message and add actual response
@@ -175,19 +176,16 @@ export default function ChatbotButton() {
                     ];
                 });
             } catch (error: any) {
-                console.error('Error sending message:', error);
-                console.error('Error details:', {
-                    message: error.message,
-                    stack: error.stack,
-                });
-                // Remove loading message and add error message (show real error so user knows what went wrong)
+                // Remove loading message and add the friendly error message (network failures land here too)
                 setMessages((prev) => {
                     const withoutLoading = prev.slice(0, -1);
                     return [
                         ...withoutLoading,
                         {
                             sender: 'ember',
-                            text: error.message || 'Sorry, something went wrong. Please try again.',
+                            text: error instanceof TypeError
+                                ? "I can't reach the internet right now. Check your connection and try again."
+                                : error.message || 'Sorry, something went wrong. Please try again.',
                             timestamp: getCurrentTime(),
                         },
                     ];

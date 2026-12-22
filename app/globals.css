@@ -122,10 +122,10 @@
     box-shadow: 0 14px 32px -10px rgba(15, 118, 110, 0.55);
   }
   .theme-night .btn-primary {
-    box-shadow: 0 0 40px -8px rgba(255, 255, 255, 0.55);
+    box-shadow: 0 8px 22px -10px rgba(0, 0, 0, 0.6);
   }
   .theme-night .btn-primary:hover {
-    box-shadow: 0 0 60px -6px rgba(165, 180, 252, 0.9);
+    box-shadow: 0 14px 30px -12px rgba(0, 0, 0, 0.7);
   }
   /* soft "paper" card on the light page */
   .card-soft {
@@ -134,7 +134,7 @@
   }
   /* sheen sweep on hover — add <span class="btn-sheen" /> inside */
   .btn-sheen {
-    @apply pointer-events-none absolute inset-0 -translate-x-full bg-gradient-to-r from-transparent via-indigo-200/70 to-transparent transition-transform duration-700;
+    @apply pointer-events-none absolute inset-0 -translate-x-full bg-gradient-to-r from-transparent via-white/25 to-transparent transition-transform duration-700;
   }
   .group:hover .btn-sheen {
     @apply translate-x-full;
@@ -170,14 +170,6 @@
     mask-image: linear-gradient(to right, transparent, #000 12%, #000 88%, transparent);
   }
 
-  .grid-floor {
-    background-image: linear-gradient(rgba(165, 180, 252, 0.3) 1px, transparent 1px),
-      linear-gradient(90deg, rgba(165, 180, 252, 0.3) 1px, transparent 1px);
-    background-size: 64px 64px;
-    animation: grid-move 4s linear infinite;
-    -webkit-mask-image: linear-gradient(to top, #000 0%, rgba(0, 0, 0, 0.6) 40%, transparent 85%);
-    mask-image: linear-gradient(to top, #000 0%, rgba(0, 0, 0, 0.6) 40%, transparent 85%);
-  }
 
   .grain {
     opacity: 0.07;
@@ -333,12 +325,6 @@
   }
   to {
     background-position: 100% 50%;
-  }
-}
-
-@keyframes grid-move {
-  to {
-    background-position: 0 64px;
   }
 }
 

@@ -61,8 +61,9 @@ function Droplet({ d, scrollY, viewH, still }: { d: Drop; scrollY: MotionValue<n
     const raw = start - s * d.speed + d.size; // + size so it fully leaves before wrapping
     return (((raw % span) + span) % span) - d.size;
   });
-  // gentle arc side to side as it rises
-  const x = useTransform(scrollY, (s) => Math.sin((s * d.speed) / 220 + d.delay) * d.sway);
+  // gentle arc side to side as it rises; rounded so the server and browser render the same
+  // value (Math.sin can differ in the last digit between Node and the browser)
+  const x = useTransform(scrollY, (s) => Math.round(Math.sin((s * d.speed) / 220 + d.delay) * d.sway * 100) / 100);
 
   return (
     <motion.div

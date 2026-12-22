@@ -1,17 +1,28 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { getServerSession } from 'next-auth';
+import { authOptions } from '@/lib/auth';
 import { getSupabaseServer } from '@/lib/supabase-server';
 
 export const dynamic = 'force-dynamic';
 
 export async function GET(request: NextRequest) {
     try {
-        const searchParams = request.nextUrl.searchParams;
-        const email = searchParams.get('email');
+        // Only the signed-in user may ask about their own account (no probing other emails).
+        const session = await getServerSession(authOptions);
+        const email = session?.user?.email;
 
         if (!email) {
             return NextResponse.json(
-                { error: 'Email is required' },
-                { status: 400 }
+                { error: 'You must be signed in' },
+                { status: 401 }
+            );
+        }
+
+        const requestedEmail = request.nextUrl.searchParams.get('email');
+        if (requestedEmail && requestedEmail.toLowerCase() !== email.toLowerCase()) {
+            return NextResponse.json(
+                { error: 'You can only check your own account' },
+                { status: 403 }
             );
         }
 

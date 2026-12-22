@@ -6,6 +6,7 @@ import Image from 'next/image';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { signIn, signOut } from 'next-auth/react';
 import { motion } from 'framer-motion';
+import SiteFooter from '@/components/SiteFooter';
 import { HiMail, HiLockClosed, HiEye, HiEyeOff, HiHome, HiX } from 'react-icons/hi';
 
 function SignInContent() {
@@ -328,6 +329,7 @@ function SignInContent() {
                 </motion.div>
             </main>
 
+            <SiteFooter />
         </div>
     );
 }

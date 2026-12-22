@@ -65,7 +65,6 @@ export default function Navbar({ solid = false }: { solid?: boolean }) {
         {/* Logo */}
         <Link href="/" className="group flex items-center gap-3" aria-label="CLT CommunityHub home">
           <div className="relative">
-            <span aria-hidden className="absolute inset-0 rounded-full bg-indigo-400/30 opacity-0 blur-xl transition-opacity duration-500 group-hover:opacity-100" />
             <Image
               src="/ctl.png"
               alt=""

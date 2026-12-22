@@ -5,9 +5,6 @@ import { CREDITS, SOURCES } from "@/lib/sources";
 export default function SourcesContent() {
   return (
     <div className="mx-auto w-full max-w-4xl">
-      <p className="mb-4 inline-block rounded-full border border-white/10 bg-white/[0.04] px-4 py-1.5 text-xs font-semibold uppercase tracking-[0.2em] text-gray-300">
-        Research &amp; credits
-      </p>
       <h1 className="mb-4 text-5xl font-extrabold tracking-tight text-white md:text-6xl" style={{ fontFamily: "Nunito, sans-serif" }}>
         Sources &amp; Citations
       </h1>

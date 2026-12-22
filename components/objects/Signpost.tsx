@@ -83,11 +83,11 @@ export default function Signpost() {
           {/* pole + base */}
           <span className="absolute bottom-[6%] left-1/2 top-[4%] w-3 -translate-x-1/2 rounded-full bg-gradient-to-r from-zinc-500 via-zinc-200 to-zinc-600" />
           <span className="absolute bottom-[3%] left-1/2 h-5 w-32 -translate-x-1/2 rounded-[50%] bg-zinc-800" />
-          <span className="absolute bottom-0 left-1/2 h-8 w-56 -translate-x-1/2 rounded-[50%] bg-indigo-400/20 blur-2xl" />
+          <span className="absolute bottom-0 left-1/2 h-8 w-56 -translate-x-1/2 rounded-[50%] bg-black/25 blur-xl" />
 
           {/* the one sign that replaces the confusion */}
           <motion.div
-            className="absolute left-1/2 top-[4%] -translate-x-1/2 whitespace-nowrap rounded-xl border border-white/40 bg-white px-5 py-2.5 text-base font-extrabold text-black shadow-[0_0_40px_-6px_rgba(165,180,252,0.9)] sm:text-lg"
+            className="absolute left-1/2 top-[4%] -translate-x-1/2 whitespace-nowrap rounded-xl border border-white/40 bg-white px-5 py-2.5 text-base font-extrabold text-black shadow-[0_10px_24px_-10px_rgba(0,0,0,0.55)] sm:text-lg"
             style={{ opacity: topOpacity, scale: topScale }}
           >
             CLT CommunityHub
