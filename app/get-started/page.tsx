@@ -26,49 +26,15 @@ function SignUpContent() {
     useEffect(() => {
         // Check for error in URL (from NextAuth redirect)
         const errorParam = searchParams.get('error');
-        const signupParam = searchParams.get('signup');
+        if (!errorParam) return;
 
-        if (errorParam === 'AccessDenied' || errorParam === 'Configuration' || errorParam === 'UserNotFound') {
-            if (errorParam === 'UserNotFound') {
-                setError('Account not found. Please sign up to create an account.');
-            } else {
-                setShowErrorPopup(true);
-            }
-            // Clean up URL
-            router.replace('/get-started', { scroll: false });
-        } else if (signupParam === 'true') {
-            // User was redirected back from Google OAuth on sign-up page
-            // Check if they have a session and verify if account was just created
-            import('next-auth/react').then(({ getSession, signOut }) => {
-                getSession().then(async (session) => {
-                    if (session && session.user?.email) {
-                        // Check if user was just created (within last 5 seconds) or already existed
-                        try {
-                            const response = await fetch(`/api/check-user-age?email=${encodeURIComponent(session.user.email)}`);
-                            const data = await response.json();
-
-                            if (data.isNewUser) {
-                                // New user was just created - redirect to dashboard
-                                router.push('/dashboard');
-                            } else {
-                                // User already existed - show popup and sign them out
-                                setShowErrorPopup(true);
-                                signOut({ redirect: false });
-                                router.replace('/get-started', { scroll: false });
-                            }
-                        } catch (error) {
-                            // If check fails, assume existing user to be safe
-                            setShowErrorPopup(true);
-                            signOut({ redirect: false });
-                            router.replace('/get-started', { scroll: false });
-                        }
-                    } else {
-                        // No session - redirect to sign-in
-                        router.push('/signin');
-                    }
-                });
-            });
-        }
+        setError(
+            errorParam === 'UserNotFound'
+                ? 'Account not found. Please sign up to create an account.'
+                : 'Google sign-up did not go through. Please try again.'
+        );
+        // Clean up URL
+        router.replace('/get-started', { scroll: false });
     }, [searchParams, router]);
 
     const handleSubmit = async (e: React.FormEvent) => {
@@ -195,7 +161,7 @@ function SignUpContent() {
                             </p>
 
                             {error && (
-                                <div role="alert" className="mb-6 p-4 bg-red-900/50 border-2 border-red-700 rounded-xl text-red-200 text-sm font-sans">
+                                <div role="alert" className="mb-6 p-4 bg-rose-400/10 border border-rose-400/40 rounded-xl text-rose-200 text-sm font-sans">
                                     {error}
                                 </div>
                             )}
@@ -334,15 +300,8 @@ function SignUpContent() {
 
                             <motion.button
                                 type="button"
-                                onClick={async () => {
-                                    // Store flag in sessionStorage to indicate this is a sign-up attempt
-                                    sessionStorage.setItem('isSignUp', 'true');
-                                    // Pass a parameter to indicate this is a sign-up attempt
-                                    const result = await signIn('google', {
-                                        callbackUrl: '/get-started?signup=true',
-                                        redirect: true
-                                    });
-                                }}
+                                // Works for a new or an existing account; Google sends the person back to the dashboard
+                                onClick={() => signIn('google', { callbackUrl: '/dashboard' })}
                                 className="w-full bg-white text-gray-900 hover:bg-gray-100 text-lg font-semibold px-6 py-4 rounded-xl transition-all duration-300 font-sans shadow-lg hover:shadow-xl flex items-center justify-center gap-3"
                                 whileHover={{ scale: 1.02 }}
                                 whileTap={{ scale: 0.98 }}
@@ -402,7 +361,7 @@ function SignUpContent() {
                         </div>
 
                         <p className="text-white text-lg mb-10 font-sans leading-relaxed">
-                            Account already created. Please sign in with your email and password instead.
+                            This email already has an account. Sign in with Google, or with your email and password.
                         </p>
 
                         <div className="flex flex-col sm:flex-row gap-4">

@@ -4,7 +4,7 @@ import { useState, useEffect, Suspense } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
 import { useRouter, useSearchParams } from 'next/navigation';
-import { signIn, signOut } from 'next-auth/react';
+import { signIn } from 'next-auth/react';
 import { motion } from 'framer-motion';
 import SiteFooter from '@/components/SiteFooter';
 import { HiMail, HiLockClosed, HiEye, HiEyeOff, HiHome, HiX } from 'react-icons/hi';
@@ -24,8 +24,12 @@ function SignInContent() {
     useEffect(() => {
         // Check for error in URL - show regular error message, not popup
         const errorParam = searchParams.get('error');
-        if (errorParam === 'AccessDenied') {
-            setError('This email is already registered with email/password. Please sign in with your email and password instead.');
+        if (errorParam === 'EmailNotVerified') {
+            setError('Google has not confirmed that email address yet. Confirm it with Google, or sign in with your email and password.');
+            // Clean up URL
+            router.replace('/signin', { scroll: false });
+        } else if (errorParam === 'AccessDenied') {
+            setError('Google sign-in did not go through. Please try again.');
             // Clean up URL
             router.replace('/signin', { scroll: false });
         } else if (errorParam === 'UserNotFound') {
@@ -131,7 +135,7 @@ function SignInContent() {
 
                             <form onSubmit={handleSubmit} className="space-y-6">
                                 {error && (
-                                    <p role="alert" className="text-red-300 text-sm font-sans bg-red-500/10 border border-red-500/30 rounded-lg px-4 py-2">
+                                    <p role="alert" className="text-rose-200 text-sm font-sans bg-rose-400/10 border border-rose-400/40 rounded-lg px-4 py-2">
                                         {error}
                                     </p>
                                 )}
@@ -241,62 +245,11 @@ function SignInContent() {
                                     setError('');
                                     setLoading(true);
                                     try {
-                                        const result = await signIn('google', {
-                                            callbackUrl: '/dashboard',
-                                            redirect: false
-                                        });
-
-                                        if (result?.ok) {
-                                            // Check if user was just created (within last 10 seconds)
-                                            // If so, it means they tried to sign in but account didn't exist
-                                            // Delete the user and show error
-                                            try {
-                                                const sessionResponse = await fetch('/api/auth/session');
-                                                const session = await sessionResponse.json();
-                                                if (session?.user?.email) {
-                                                    const userAgeResponse = await fetch(`/api/check-user-age?email=${encodeURIComponent(session.user.email)}`);
-                                                    const userAge = await userAgeResponse.json();
-
-                                                    if (userAge.isNewUser) {
-                                                        // User was just created - this shouldn't happen for sign-in
-                                                        // Delete the user and show error
-                                                        await fetch(`/api/delete-user?email=${encodeURIComponent(session.user.email)}`, {
-                                                            method: 'DELETE'
-                                                        });
-                                                        await signOut({ redirect: false });
-                                                        setError('Account not found. Please sign up to create an account.');
-                                                        setLoading(false);
-                                                        return;
-                                                    }
-                                                }
-                                            } catch (error) {
-                                                console.error('Error checking user age:', error);
-                                            }
-
-                                            // Sign-in successful - proceed to dashboard
-                                            router.push('/dashboard');
-                                            router.refresh();
-                                        } else if (result?.error) {
-                                            // Handle error from NextAuth
-                                            if (result.error === 'AccessDenied' || result.url?.includes('error=AccessDenied')) {
-                                                setError('This email is already registered with email/password. Please sign in with your email and password instead.');
-                                            } else if (result.error === 'UserNotFound' || result.url?.includes('error=UserNotFound')) {
-                                                setError('Account not found. Please sign up to create an account.');
-                                            } else {
-                                                setError('Sign in failed. Please try again.');
-                                            }
-                                        } else {
-                                            // Check URL for error parameters
-                                            if (result?.url?.includes('error=AccessDenied')) {
-                                                setError('This email is already registered with email/password. Please sign in with your email and password instead.');
-                                            } else if (result?.url?.includes('error=UserNotFound')) {
-                                                setError('Account not found. Please sign up to create an account.');
-                                            }
-                                        }
+                                        // This leaves the site for Google, which sends the person back to the dashboard
+                                        await signIn('google', { callbackUrl: '/dashboard' });
                                     } catch (error) {
                                         console.error('Error during Google sign-in:', error);
                                         setError('Something went wrong. Please try again.');
-                                    } finally {
                                         setLoading(false);
                                     }
                                 }}
