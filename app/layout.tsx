@@ -12,8 +12,8 @@ export const metadata: Metadata = {
 }
 
 export const viewport: Viewport = {
-  themeColor: '#000000',
-  colorScheme: 'dark',
+  themeColor: '#FBF7F1',
+  colorScheme: 'light',
 }
 
 // Applies saved accessibility settings before the first paint (no flash of the wrong size/contrast).
@@ -34,7 +34,7 @@ export default function RootLayout({
         {/* eslint-disable-next-line @next/next/no-page-custom-font -- App Router: fonts in layout.tsx are correct */}
         <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;500;600;700;800;900&family=Atkinson+Hyperlegible:wght@400;700&display=swap" rel="stylesheet" />
       </head>
-      <body className="bg-black text-white" style={{ backgroundColor: '#000000', color: '#ffffff' }}>
+      <body className="bg-black text-white">
         <a href="#main" className="skip-link">
           Skip to main content
         </a>

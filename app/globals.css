@@ -270,8 +270,8 @@
   animation: map3d-pulse 2.4s ease-in-out infinite;
 }
 .map3d-pin:focus-visible {
-  outline: 3px solid #fde047;
-  outline-offset: 3px;
+  /* navy on the light page, white on the night sections */
+  outline: 3px solid rgb(var(--c-white));
 }
 .map3d-pin--active {
   width: 26px;
@@ -299,23 +299,6 @@
     box-shadow:
       0 0 0 7px color-mix(in srgb, var(--pin-color, #5eead4) 15%, transparent),
       0 0 20px 6px var(--pin-color, #5eead4);
-  }
-}
-
-/* Spotlight cards (dashboard): a slowly rotating conic-gradient border */
-@property --spin-angle {
-  syntax: "<angle>";
-  inherits: false;
-  initial-value: 0deg;
-}
-.spotlight-border {
-  --spin-angle: 0deg;
-  background: conic-gradient(from var(--spin-angle), #5eead4, #a5b4fc, #fda4af, #fdba74, #5eead4);
-  animation: spin-border 7s linear infinite;
-}
-@keyframes spin-border {
-  to {
-    --spin-angle: 360deg;
   }
 }
 
@@ -377,7 +360,6 @@ html.a11y-reduce-motion ::after {
 }
 
 html.a11y-high-contrast .text-gray-300,
-html.a11y-high-contrast .text-gray-400,
 html.a11y-high-contrast .text-gray-400 {
   color: rgb(var(--c-white)) !important;
 }
@@ -398,13 +380,9 @@ html.a11y-high-contrast .dot-grid {
 html.a11y-high-contrast .map-tiles-dark {
   filter: none;
 }
-html.a11y-high-contrast .spotlight-border {
-  animation: none;
-  background: #ffffff;
-}
 html.a11y-high-contrast :focus-visible {
-  outline: 3px solid #fde047;
-  outline-offset: 3px;
+  /* navy on the light page, white on the night sections */
+  outline: 3px solid rgb(var(--c-white));
 }
 
 html.a11y-underline-links a {

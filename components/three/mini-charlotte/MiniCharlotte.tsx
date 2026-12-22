@@ -7,7 +7,8 @@ import { RoundedBoxGeometry } from "three/examples/jsm/geometries/RoundedBoxGeom
 import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
 import { prefersReducedMotion } from "@/components/a11y/A11yProvider";
 import { CATEGORY_STYLE, KINDS, type Category, type Org } from "@/lib/communityData";
-import { buildCrown, buildShape, seeded } from "./buildings";
+import { seeded } from "@/lib/seeded";
+import { buildCrown, buildShape } from "./buildings";
 import { CROWN_SPOT, DISTRICTS, PAD_HEIGHT, PLATFORM, POND_SPOT, RAIL_Z, SITES, TREES } from "./layout";
 
 /**

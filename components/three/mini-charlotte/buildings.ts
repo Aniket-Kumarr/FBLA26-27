@@ -2,6 +2,7 @@ import * as THREE from "three";
 import { RoundedBoxGeometry } from "three/examples/jsm/geometries/RoundedBoxGeometry.js";
 import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
 import type { Org } from "@/lib/communityData";
+import { seeded } from "@/lib/seeded";
 
 /**
  * Building shapes for the mini Charlotte, made entirely from code (no 3D model files).
@@ -18,14 +19,6 @@ import type { Org } from "@/lib/communityData";
  */
 
 export type BuildingShape = { walls: THREE.BufferGeometry; trim: THREE.BufferGeometry; windows: THREE.BufferGeometry };
-
-/** Steady pseudo-random number from 0 to 1 for a name, so the city looks the same on every visit. */
-export function seeded(text: string, salt = 0) {
-  let h = 2166136261 ^ salt;
-  for (let i = 0; i < text.length; i++) h = Math.imul(h ^ text.charCodeAt(i), 16777619);
-  h = Math.imul(h ^ (h >>> 15), 2246822507);
-  return ((h ^ (h >>> 13)) >>> 0) / 4294967296;
-}
 
 export function heightFor(org: Org) {
   const r = seeded(org.name);

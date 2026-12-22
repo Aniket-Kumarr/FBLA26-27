@@ -124,15 +124,17 @@ export const LISTING_COUNT = 58;
  * The dashboard groups real listings (loaded from Supabase) into five sections — see
  * `SECTION_ORDER`/`getCategory` in app/dashboard/page.tsx. This is the single colour + icon
  * per section, reused by every dashboard visual (tree, flow map, rings, cards) so a category
- * reads the same way everywhere on the page. Distinct from `KINDS` above, which colours the
+ * reads the same way everywhere on the page. `building` is the paint used for the little
+ * buildings on the cards, the same as in the 3D mini Charlotte on the home page. Distinct from `KINDS` above, which colours the
  * four listing *kinds* (club/nonprofit/event/service) shown on the marketing pages.
  */
 export const DASHBOARD_SECTIONS = ["Classes", "STEM", "Health & Wellness", "Community & Service", "Other"] as const;
 export type DashboardSection = (typeof DASHBOARD_SECTIONS)[number];
 
-export const SECTION_STYLE: Record<DashboardSection, { hex: string; text: string; dot: string; chip: string; glow: string; iconName: "academic" | "beaker" | "heart" | "users" | "sparkles" }> = {
+export const SECTION_STYLE: Record<DashboardSection, { hex: string; building: string; text: string; dot: string; chip: string; glow: string; iconName: "academic" | "beaker" | "heart" | "users" | "sparkles" }> = {
   Classes: {
     hex: "#4338CA",
+    building: CATEGORY_STYLE.Classes.building,
     text: "text-indigo-300",
     dot: "bg-indigo-300",
     chip: "border-indigo-300/25 bg-indigo-300/[0.08] text-indigo-200",
@@ -141,6 +143,7 @@ export const SECTION_STYLE: Record<DashboardSection, { hex: string; text: string
   },
   STEM: {
     hex: "#0F766E",
+    building: CATEGORY_STYLE.STEM.building,
     text: "text-teal-300",
     dot: "bg-teal-300",
     chip: "border-teal-300/25 bg-teal-300/[0.08] text-teal-200",
@@ -149,6 +152,7 @@ export const SECTION_STYLE: Record<DashboardSection, { hex: string; text: string
   },
   "Health & Wellness": {
     hex: "#BE123C",
+    building: CATEGORY_STYLE["Health & Wellness"].building,
     text: "text-rose-300",
     dot: "bg-rose-300",
     chip: "border-rose-300/25 bg-rose-300/[0.08] text-rose-200",
@@ -157,6 +161,7 @@ export const SECTION_STYLE: Record<DashboardSection, { hex: string; text: string
   },
   "Community & Service": {
     hex: "#B45309",
+    building: CATEGORY_STYLE["Community & Service"].building,
     text: "text-amber-300",
     dot: "bg-amber-300",
     chip: "border-amber-300/25 bg-amber-300/[0.08] text-amber-200",
@@ -165,6 +170,7 @@ export const SECTION_STYLE: Record<DashboardSection, { hex: string; text: string
   },
   Other: {
     hex: "#475569",
+    building: "#7487A3",
     text: "text-gray-200",
     dot: "bg-gray-200",
     chip: "border-white/25 bg-white/[0.07] text-gray-100",

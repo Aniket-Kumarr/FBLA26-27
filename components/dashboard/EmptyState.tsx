@@ -1,31 +1,37 @@
 "use client";
 
+import type { ReactNode } from "react";
 import { motion } from "framer-motion";
-import { HiLocationMarker } from "react-icons/hi";
+import { HiBookmark, HiLocationMarker } from "react-icons/hi";
+
+type Props = {
+  /** "search" when nothing matches, "saved" when nothing has been saved yet. */
+  kind: "search" | "saved";
+  title: string;
+  body: string;
+  /** A button that gets the visitor moving again. */
+  action?: ReactNode;
+  reduceMotion: boolean;
+};
 
 /**
- * Shown instead of a plain "no results" line when a search matches nothing: a little GPS
- * signpost that shakes once ("no route found") with a couple of real suggestions. Reduced
- * motion drops the shake and just shows the message.
+ * Shown when there are no cards to show: what happened, and one way forward. The map pin
+ * shakes once ("no route found"); Reduce motion keeps it still.
  */
-export default function EmptyState({ reduceMotion }: { reduceMotion: boolean }) {
+export default function EmptyState({ kind, title, body, action, reduceMotion }: Props) {
+  const Icon = kind === "saved" ? HiBookmark : HiLocationMarker;
   return (
-    <div className="py-12 text-center">
+    <div className="rounded-3xl bg-[#fffdf9] px-6 py-12 text-center shadow-[0_18px_40px_-26px_rgba(30,33,64,0.5)]">
       <motion.div
-        className="relative mx-auto mb-5 flex h-20 w-20 items-center justify-center rounded-full border border-white/15 bg-white/[0.03]"
-        initial={{ rotate: 0 }}
-        animate={reduceMotion ? {} : { rotate: [0, -8, 8, -6, 6, 0] }}
+        className="mx-auto mb-4 grid h-16 w-16 place-items-center rounded-full bg-gray-900"
+        animate={reduceMotion || kind === "saved" ? undefined : { rotate: [0, -8, 8, -6, 6, 0] }}
         transition={{ duration: 0.6, delay: 0.15 }}
       >
-        <HiLocationMarker aria-hidden="true" className="h-9 w-9 text-gray-400" />
-        <span aria-hidden className="absolute -right-1 -top-1 flex h-6 w-6 items-center justify-center rounded-full bg-rose-400 text-xs font-extrabold text-black">
-          !
-        </span>
+        <Icon aria-hidden="true" className="h-8 w-8 text-gray-400" />
       </motion.div>
-      <p className="mb-2 text-lg font-semibold text-white" role="status">
-        No route found
-      </p>
-      <p className="mx-auto max-w-sm text-sm text-gray-300">Try a shorter word, a category such as &quot;STEM&quot;, or a neighborhood name.</p>
+      <p className="text-lg font-bold text-white">{title}</p>
+      <p className="mx-auto mt-1 max-w-sm text-gray-300">{body}</p>
+      {action && <div className="mt-5">{action}</div>}
     </div>
   );
 }
