@@ -5,7 +5,6 @@ import dynamic from "next/dynamic";
 import Image from "next/image";
 import Link from "next/link";
 import {
-  AnimatePresence,
   animate,
   motion,
   useInView,
@@ -29,8 +28,6 @@ import {
   HiHeart,
   HiCalendar,
   HiSupport,
-  HiAcademicCap,
-  HiLockClosed,
   HiInboxIn,
   HiCollection,
   HiCursorClick,
@@ -45,12 +42,13 @@ import NightToDay from "@/components/fx/NightToDay";
 import Magnetic from "@/components/fx/Magnetic";
 import DropletField from "@/components/fx/DropletField";
 import SiteFooter from "@/components/SiteFooter";
+import CityExplorer from "@/components/home/CityExplorer";
 import Cite from "@/components/Cite";
 import GpsSection from "@/components/objects/GpsSection";
 import Signpost from "@/components/objects/Signpost";
 import RouteSteps from "@/components/objects/RouteSteps";
 import { useA11y } from "@/components/a11y/A11yProvider";
-import { CATEGORIES, KINDS, KIND_ORDER, LISTING_COUNT, ORGS, type Category, type Kind } from "@/lib/communityData";
+import { KINDS, KIND_ORDER, LISTING_COUNT, type Kind } from "@/lib/communityData";
 
 // WebGL only runs in the browser; keep three.js out of the server bundle
 const StairsHero = dynamic(() => import("@/components/three/StairsHero"), { ssr: false });
@@ -119,20 +117,11 @@ function SectionDivider() {
   );
 }
 
-function Eyebrow({ children }: { children: React.ReactNode }) {
-  return (
-    <span className="inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/[0.04] px-4 py-1.5 text-xs font-semibold uppercase tracking-[0.2em] text-gray-300 backdrop-blur">
-      {children}
-    </span>
-  );
-}
-
-function SectionHeading({ eyebrow, title, sub }: { eyebrow: string; title: React.ReactNode; sub?: string }) {
+function SectionHeading({ title, sub }: { title: React.ReactNode; sub?: string }) {
   return (
     <div className="mx-auto mb-16 max-w-4xl text-center">
-      <Eyebrow>{eyebrow}</Eyebrow>
       <motion.h2
-        className="mt-6 text-4xl font-extrabold tracking-tight text-white md:text-6xl lg:text-7xl"
+        className="text-4xl font-extrabold tracking-tight text-white md:text-6xl lg:text-7xl"
         style={{ fontFamily: "Nunito, sans-serif" }}
         initial={{ opacity: 0, y: 24, filter: "blur(6px)" }}
         whileInView={{ opacity: 1, y: 0, filter: "blur(0px)" }}
@@ -199,113 +188,6 @@ function ScrollRevealText({ text, className = "" }: { text: string; className?: 
   );
 }
 
-/* ---------- explorer ---------- */
-
-function Explorer() {
-  const [cat, setCat] = useState<Category>("STEM");
-  const list = ORGS.filter((o) => o.category === cat);
-  const tabRefs = useRef<(HTMLButtonElement | null)[]>([]);
-  const slug = (c: string) => c.toLowerCase().replace(/[^a-z]+/g, "-");
-
-  // WAI-ARIA tabs pattern: arrow keys move between categories, Home/End jump to the ends
-  const onTabKey = (e: React.KeyboardEvent, i: number) => {
-    const last = CATEGORIES.length - 1;
-    const next =
-      e.key === "ArrowRight" ? (i === last ? 0 : i + 1)
-      : e.key === "ArrowLeft" ? (i === 0 ? last : i - 1)
-      : e.key === "Home" ? 0
-      : e.key === "End" ? last
-      : -1;
-    if (next < 0) return;
-    e.preventDefault();
-    setCat(CATEGORIES[next]);
-    tabRefs.current[next]?.focus();
-  };
-
-  return (
-    <div>
-      <div className="mb-10 flex flex-wrap justify-center gap-2" role="tablist" aria-label="Listing categories">
-        {CATEGORIES.map((c, i) => (
-          <button
-            key={c}
-            ref={(el) => {
-              tabRefs.current[i] = el;
-            }}
-            type="button"
-            role="tab"
-            id={`tab-${slug(c)}`}
-            aria-selected={c === cat}
-            aria-controls="explore-panel"
-            tabIndex={c === cat ? 0 : -1}
-            onKeyDown={(e) => onTabKey(e, i)}
-            onClick={() => setCat(c)}
-            className={`relative rounded-full px-5 py-2.5 text-sm font-semibold transition-colors md:text-base ${
-              c === cat ? "text-black" : "text-gray-400 hover:text-white"
-            }`}
-          >
-            {c === cat && (
-              <motion.span
-                layoutId="explore-pill"
-                className="absolute inset-0 rounded-full bg-white shadow-[0_0_30px_-6px_rgba(165,180,252,0.8)]"
-                transition={{ type: "spring", stiffness: 380, damping: 32 }}
-              />
-            )}
-            <span className="relative">{c}</span>
-          </button>
-        ))}
-      </div>
-
-      <div
-        id="explore-panel"
-        role="tabpanel"
-        aria-labelledby={`tab-${slug(cat)}`}
-        tabIndex={0}
-        className="grid min-h-[22rem] grid-cols-1 gap-5 rounded-3xl sm:grid-cols-2 lg:grid-cols-3"
-      >
-        <AnimatePresence mode="popLayout">
-          {list.map((o, i) => {
-            const k = o.kind === "class" ? null : KINDS[o.kind];
-            const Icon = o.kind === "class" ? HiAcademicCap : KIND_ICON[o.kind];
-            return (
-              <motion.div
-                key={o.name}
-                layout
-                initial={{ opacity: 0, y: 20, scale: 0.97 }}
-                animate={{ opacity: 1, y: 0, scale: 1 }}
-                exit={{ opacity: 0, scale: 0.95 }}
-                transition={{ duration: 0.45, delay: i * 0.05, ease: EASE }}
-              >
-                <TiltCard className="h-full" max={6} glow={k?.glow}>
-                  <div className="flex h-full flex-col p-6">
-                    <span
-                      className={`mb-4 inline-flex w-fit items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-bold uppercase tracking-wider ${
-                        k ? k.chip : "border-white/15 bg-white/5 text-gray-200"
-                      }`}
-                    >
-                      <Icon aria-hidden="true" className="h-3.5 w-3.5" />
-                      {k ? k.label : "Class"}
-                    </span>
-                    <h3 className="mb-2 font-sans text-lg font-bold leading-snug text-white">{o.name}</h3>
-                    <p className="font-sans text-sm leading-relaxed text-gray-400">{o.blurb}</p>
-                  </div>
-                </TiltCard>
-              </motion.div>
-            );
-          })}
-        </AnimatePresence>
-      </div>
-
-      <div className="mt-10 flex flex-col items-center justify-center gap-3 text-center sm:flex-row">
-        <HiLockClosed aria-hidden="true" className="h-4 w-4 text-gray-400" />
-        <p className="text-gray-400">Meeting times, locations and the full map are available once you&apos;re signed in.</p>
-        <Link href="/get-started" className="font-semibold text-white underline-offset-4 hover:underline">
-          Create a free account →
-        </Link>
-      </div>
-    </div>
-  );
-}
-
 /* ---------- page ---------- */
 
 export default function Home() {
@@ -328,7 +210,6 @@ export default function Home() {
       <section ref={heroRef} className="theme-night relative flex flex-col overflow-hidden bg-black pb-10 pt-32 lg:min-h-[100svh] lg:flex-row lg:items-center lg:pb-24">
         {/* fallback glow (visible before / without WebGL) */}
         <div aria-hidden className="pointer-events-none absolute inset-0">
-          <div className="absolute right-[0%] top-1/3 h-[40rem] w-[40rem] rounded-full bg-indigo-500/15 blur-[140px]" />
         </div>
 
         {/* 3D: fills the hero on desktop, sits under the copy on mobile */}
@@ -354,18 +235,9 @@ export default function Home() {
           style={{ y: heroTextY, opacity: heroTextOpacity }}
           className="relative z-10 order-1 w-full px-4 md:px-12 lg:max-w-[52%]"
         >
-          <motion.div initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.7, ease: EASE }}>
-            <Eyebrow>
-              <span className="relative flex h-2 w-2">
-                <span className="absolute inline-flex h-full w-full animate-ping-soft rounded-full bg-teal-300" />
-                <span className="relative inline-flex h-2 w-2 rounded-full bg-teal-300" />
-              </span>
-              Charlotte, NC<span className="hidden sm:inline"> · Clubs · Non-profits · Events · Services</span>
-            </Eyebrow>
-          </motion.div>
 
           <h1
-            className="mb-8 mt-8 text-5xl font-extrabold leading-[1.0] tracking-tight text-white [perspective:800px] min-[400px]:text-6xl sm:text-7xl xl:text-[6.5rem]"
+            className="mb-8 text-5xl font-extrabold leading-[1.0] tracking-tight text-white [perspective:800px] min-[400px]:text-6xl sm:text-7xl xl:text-[6.5rem]"
             style={{ fontFamily: "Nunito, sans-serif" }}
           >
             {["Welcome", "to"].map((w, i) => (
@@ -447,7 +319,7 @@ export default function Home() {
           className="absolute bottom-6 left-1/2 z-10 hidden -translate-x-1/2 flex-col items-center gap-1 text-xs font-medium uppercase tracking-[0.25em] text-gray-400 transition-colors hover:text-white lg:flex"
         >
           Scroll
-          <HiChevronDown aria-hidden="true" className="h-5 w-5 animate-bounce" />
+          <HiChevronDown aria-hidden="true" className="h-5 w-5 animate-float" />
         </motion.a>
       </section>
 
@@ -485,8 +357,7 @@ export default function Home() {
         <div className="mx-auto max-w-7xl">
           <div className="mb-16 grid items-center gap-10 lg:grid-cols-[1.15fr_1fr]">
             <div className="text-center lg:text-left">
-              <Eyebrow>The problem</Eyebrow>
-              <h2 id="problem-heading" className="mt-6 text-4xl font-extrabold tracking-tight text-white md:text-6xl" style={{ fontFamily: "Nunito, sans-serif" }}>
+              <h2 id="problem-heading" className="text-4xl font-extrabold tracking-tight text-white md:text-6xl" style={{ fontFamily: "Nunito, sans-serif" }}>
                 Charlotte&apos;s resources are everywhere, <span className="text-shimmer">and hard to find</span>
               </h2>
               <p className="mx-auto mt-6 max-w-3xl text-lg leading-relaxed text-gray-300 md:text-xl lg:mx-0">
@@ -531,9 +402,7 @@ export default function Home() {
 
       {/* ================= WHAT YOU CAN FIND ================= */}
       <section className="relative z-10 px-4 py-28 md:px-12">
-        <div aria-hidden className="pointer-events-none absolute left-1/2 top-40 h-[30rem] w-[60rem] -translate-x-1/2 rounded-full bg-indigo-500/10 blur-[140px]" />
         <SectionHeading
-          eyebrow="What we do"
           title={
             <>
               Everything Charlotte needs, <span className="text-shimmer">in one hub</span>
@@ -555,7 +424,6 @@ export default function Home() {
               >
                 <TiltCard className="h-full" max={5} glow={kind.glow}>
                   <div className="relative flex h-full flex-col overflow-hidden p-8 md:p-10">
-                    <span aria-hidden className="pointer-events-none absolute -right-24 -top-24 h-64 w-64 rounded-full opacity-20 blur-3xl transition-opacity duration-700 group-hover:opacity-40" style={{ background: kind.hex }} />
                     <div className="relative mb-6 flex h-16 w-16 items-center justify-center rounded-2xl border border-white/15 bg-gradient-to-br from-white/15 to-white/[0.02]">
                       <Icon aria-hidden="true" className={`h-8 w-8 ${kind.text}`} />
                     </div>
@@ -582,10 +450,9 @@ export default function Home() {
 
       {/* ================= EXPLORER ================= */}
       <section id="explore" className="relative z-10 scroll-mt-24 px-4 py-28 md:px-12">
-        <div aria-hidden className="pointer-events-none absolute left-1/2 top-1/3 h-[30rem] w-[60rem] -translate-x-1/2 rounded-full bg-teal-400/[0.06] blur-[140px]" />
         <div className="relative mx-auto max-w-7xl">
-          <SectionHeading eyebrow="Explore" title="Browse what's already here" sub="A sample of the real clubs, non-profits, services and classes listed on CLT CommunityHub." />
-          <Explorer />
+          <SectionHeading title="Browse what's already here" sub="A sample of the real clubs, non-profits, services and classes listed on CLT CommunityHub." />
+          <CityExplorer />
         </div>
       </section>
 
@@ -618,7 +485,6 @@ export default function Home() {
 
       {/* ================= STATEMENT ================= */}
       <section id="features-section" className="relative z-10 overflow-hidden px-4 py-32 md:px-12">
-        <div aria-hidden className="pointer-events-none absolute left-1/2 top-1/2 h-[30rem] w-[60rem] -translate-x-1/2 -translate-y-1/2 rounded-full bg-indigo-500/10 blur-[140px]" />
         <div className="relative mx-auto w-full max-w-5xl text-center">
           <motion.h2
             className="mb-10 text-5xl font-extrabold tracking-tight text-white md:text-7xl"
@@ -655,7 +521,7 @@ export default function Home() {
       {/* ================= BENEFITS (BENTO) ================= */}
       <section className="relative z-10 px-4 py-28 md:px-12">
         <div className="mx-auto w-full max-w-7xl">
-          <SectionHeading eyebrow="Why us" title="Why Choose CLT CommunityHub?" />
+          <SectionHeading title="Why Choose CLT CommunityHub?" />
           <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
             {BENEFITS.map((b, index) => {
               const Icon = b.Icon;
@@ -672,7 +538,6 @@ export default function Home() {
                     <div className={`flex h-full flex-col p-8 ${b.feature ? "md:flex-row md:items-center md:gap-8" : ""}`}>
                       <div className={b.feature ? "md:w-1/2" : ""}>
                         <div className="relative mb-6 inline-flex h-14 w-14 items-center justify-center rounded-2xl border border-white/15 bg-gradient-to-br from-white/15 to-white/[0.02]">
-                          <span aria-hidden className="absolute inset-0 rounded-2xl bg-indigo-400/30 opacity-0 blur-xl transition-opacity duration-500 group-hover:opacity-100" />
                           <Icon aria-hidden="true" className="relative h-7 w-7 text-white" />
                         </div>
                         <h3 className="mb-3 font-sans text-2xl font-bold text-white">{b.title}</h3>
@@ -680,13 +545,12 @@ export default function Home() {
                       </div>
                       {b.feature && (
                         <div className="relative mt-8 h-56 md:mt-0 md:h-64 md:w-1/2">
-                          <div aria-hidden className="absolute inset-6 rounded-full bg-indigo-400/20 blur-3xl" />
                           <Image
                             src="/map.png"
                             alt="Map of club locations across Charlotte"
                             fill
                             sizes="(min-width: 768px) 40vw, 90vw"
-                            className="object-contain drop-shadow-[0_20px_40px_rgba(165,180,252,0.25)] transition-transform duration-700 group-hover:scale-105"
+                            className="object-contain drop-shadow-[0_18px_28px_rgba(30,33,64,0.18)] transition-transform duration-700 group-hover:scale-105"
                           />
                         </div>
                       )}
@@ -733,7 +597,7 @@ export default function Home() {
       {/* ================= HOW IT WORKS ================= */}
       <section className="relative z-10 px-4 py-28 md:px-12">
         <div className="mx-auto w-full max-w-6xl">
-          <SectionHeading eyebrow="How it works" title="Three steps to your community" />
+          <SectionHeading title="Three steps to your community" />
           <div className="relative grid grid-cols-1 gap-12 md:grid-cols-3 md:gap-6">
             <motion.div
               aria-hidden
@@ -754,7 +618,7 @@ export default function Home() {
                   viewport={{ once: true, margin: "-100px" }}
                   transition={{ duration: 0.7, delay: 0.3 + i * 0.2, ease: EASE }}
                 >
-                  <div className="relative mx-auto mb-6 flex h-24 w-24 items-center justify-center rounded-full border border-white/15 bg-black shadow-[0_0_50px_-12px_rgba(165,180,252,0.7)]">
+                  <div className="relative mx-auto mb-6 flex h-24 w-24 items-center justify-center rounded-full border border-white/15 bg-black">
                     <span aria-hidden className="absolute inset-1.5 rounded-full bg-gradient-to-br from-white/15 to-transparent" />
                     <Icon aria-hidden="true" className="relative h-10 w-10 text-white" />
                     <span className="absolute -right-1 -top-1 flex h-8 w-8 items-center justify-center rounded-full bg-white text-sm font-extrabold text-black">{i + 1}</span>
@@ -778,7 +642,6 @@ export default function Home() {
           transition={{ duration: 0.9, ease: EASE }}
         >
           <div aria-hidden className="pointer-events-none absolute inset-0">
-            <div className="absolute left-1/2 top-1/2 h-[36rem] w-[36rem] -translate-x-1/2 -translate-y-1/2 rounded-full bg-indigo-500/20 blur-[120px]" />
           </div>
           <NetworkHero key={prefs.reduceMotion ? "still" : "live"} centered className="absolute inset-0 opacity-80" />
           <div aria-hidden className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_center,rgba(0,0,0,0.75)_0%,rgba(0,0,0,0.35)_45%,transparent_75%)]" />
