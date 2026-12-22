@@ -95,7 +95,7 @@ export async function POST(request: NextRequest) {
     if (!apiKey) {
       return NextResponse.json(
         { error: 'API key not configured', details: 'Set GEMINI_API_KEY or GOOGLE_API_KEY in .env.local (from aistudio.google.com/apikey)' },
-        { status: 500 }
+        { status: 503 }
       );
     }
 
@@ -116,9 +116,9 @@ export async function POST(request: NextRequest) {
       console.error('Clubs fetch failed (continuing without):', e);
     }
 
-    // gemini-2.5-flash is no longer available to new API keys; use current Flash model
+    // Current Flash model (GA on the Gemini API); GEMINI_MODEL can override it without a code change
     const genAI = new GoogleGenerativeAI(apiKey);
-    const model = genAI.getGenerativeModel({ model: 'gemini-3.5-flash' });
+    const model = genAI.getGenerativeModel({ model: process.env.GEMINI_MODEL?.trim() || 'gemini-3.5-flash' });
 
     // Build system prompt with static clubs knowledge + any dynamic RAG from Supabase
     const systemPrompt = `You are Community Hub, a helpful assistant for the CLT CommunityHub platform. Your role is to answer questions about clubs, organizations, classes, and community activities in Charlotte, NC.
@@ -151,7 +151,7 @@ Answer the user in full sentences using the knowledge above. Do not chunk or abb
     // Combine system prompt with conversation history and current message
     const fullPrompt = `${systemPrompt}\n\n${conversationText ? `Previous conversation:\n${conversationText}\n\n` : ''}User: ${message}\nAssistant:`;
 
-    // Generate response with Gemini 2.5 Flash
+    // Generate the answer
     const result = await model.generateContent(fullPrompt);
     const response = result.response;
     let text = '';
